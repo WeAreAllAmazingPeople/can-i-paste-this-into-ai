@@ -1,0 +1,15 @@
+{
+  "name": "can-i-paste-research",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "names": "node get-wikiner.mjs && node make-names.mjs",
+    "measure": "node get-wikiner.mjs && node wiki.mjs test 700 && node fresh-v0.3.mjs && node fresh-v0.2.mjs"
+  },
+  "dependencies": {
+    "@faker-js/faker": "10.0.0",
+    "belgica": "0.12.0",
+    "@nationaldesignstudio/rampart-edge": "2.0.5",
+    "onnxruntime-node": "1.30.0"
+  }
+}

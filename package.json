@@ -1,0 +1,24 @@
+{
+  "name": "can-i-paste-this-into-ai",
+  "version": "0.3.1",
+  "private": true,
+  "license": "MIT",
+  "author": "Amazing People",
+  "description": "Checks in the browser whether a text can be pasted into an AI tool, and explains why.",
+  "type": "module",
+  "scripts": {
+    "get-model": "node scripts/get-model.mjs",
+    "build": "node scripts/get-model.mjs && node build.mjs",
+    "test": "node --test test/unit.test.mjs",
+    "test:browser": "node test/browser.mjs",
+    "serve": "python3 -m http.server 8080 -d dist/web"
+  },
+  "devDependencies": {
+    "@fontsource-variable/red-hat-display": "5.3.1",
+    "@fontsource-variable/red-hat-text": "5.3.1",
+    "@nationaldesignstudio/rampart-edge": "2.0.5",
+    "esbuild": "0.28.2",
+    "onnxruntime-web": "1.30.0",
+    "playwright-core": "1.66.0"
+  }
+}

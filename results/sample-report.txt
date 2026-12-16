@@ -1,0 +1,60 @@
+CAN I PASTE THIS INTO AI?
+Answer: Not yet. Clean it up first
+Date: 16 December 2026
+
+YOUR ANSWERS
+Tool: Free or personal account
+Context: Work or study
+Purpose: Write, summarise, translate or brainstorm
+About: Other people
+Confidential: Not sure
+
+FOUND (values left out on purpose)
+- Health: 4
+- Name of a person: 2
+- Date of birth: 1
+- Belgian national number (checksum valid): 1
+- Street address: 1
+- Phone number: 1
+
+WHY
+- [Clean up first] It contains identity or bank numbers: national number
+  These numbers open the door to identity fraud, and an AI almost never needs them to answer. In Belgium, using the national number generally needs a legal basis or an authorisation under the Act of 8 August 1983.
+  Do: Remove the numbers. Your question will work just as well without them.
+  See: GDPR Art. 5(1)(c); GDPR Art. 87; GDPR Art. 32; Belgian Act of 8 August 1983, Art. 8
+- [Clean up first] It links people to sensitive information: health
+  The GDPR forbids processing this kind of data unless a specific exception applies, such as explicit consent or the provision of care. In a free or personal account you will rarely have such an exception.
+  Do: Remove everything that points to a person, or leave the sensitive detail out.
+  See: GDPR Art. 9
+- [Clean up first] It contains personal data of other people: names, date of birth, address and phone number
+  Pasting counts as processing and sharing. With a free or personal account there is usually no data processing agreement, and your text may be used to train the model.
+  Do: Remove the names and details, or switch to an approved account.
+  See: GDPR Art. 4(1); GDPR Art. 5(1)(c); GDPR Art. 6; GDPR Art. 28
+- [On conditions] You’re not sure whether it is confidential
+  Software can’t recognise a secret that isn’t labelled. Ask yourself: would it be a problem if a competitor, client or journalist read this?
+  Do: If the answer is yes, change “Is it confidential?” to Yes.
+  See: Trade Secrets Directive Art. 2(1)
+
+SAME TEXT, OTHER TOOL (as it is / cleaned up)
+- Free or personal account: Clean up first / On conditions
+- Unsure: Clean up first / On conditions
+- Approved work account: Clean up first / On conditions
+- Local AI: On conditions / On conditions
+
+GDPR
+- [Applies] GDPR Art. 2(2)(c). Does the GDPR apply to you? Yes. You handle information about real people for work or study.
+- [Applies] GDPR Art. 4(1). Is it personal data? Yes: national number, names, date of birth, address and phone number. Replacing names by codes is pseudonymisation, and the result is usually still personal data.
+- [Applies] GDPR Art. 9. Is it a special category? The text mentions health. Linked to a person, this is forbidden unless an exception in paragraph 2 applies.
+- [Applies] GDPR Art. 5(1)(b)–(c). Do you need all of it? Purpose limitation and data minimisation: use data only for the reason it was collected, and only what the task needs. This is why a cleanup is usually the quickest fix.
+- [Check] GDPR Art. 6. What is your legal basis? You need one, such as a contract, a legal duty or a legitimate interest you have weighed up. “It was handy” is not on the list. Your organisation decides this, not the tool.
+- [Check] GDPR Art. 13. Do people know? People should be told which kinds of recipients get their data (Articles 13 and 14). Check whether your privacy notice mentions AI tools.
+- [Applies] GDPR Art. 28. Is there a data processing agreement? Required when a company processes personal data for you. Free and personal accounts normally don’t come with one.
+- [Check] GDPR Art. 44. Does the data leave the EU? Many AI providers are based in, or use servers in, the United States. That needs a valid transfer mechanism under Chapter V (Articles 44 to 49).
+- [Check] GDPR Art. 35. Is an impact assessment needed? Likely, if this becomes routine: new technology combined with sensitive data or evaluating people is a classic trigger. Ask your DPO.
+- [Check] GDPR Art. 33. What if you already pasted it? It may be a data breach. Tell your DPO or manager straight away: your organisation has 72 hours from becoming aware to notify the authority, unless a risk to people is unlikely.
+
+EU AI ACT
+- [Applies] AI Act Art. 2(10). Does the AI Act apply to you? Yes. Using an AI system professionally makes your organisation a “deployer” (Article 3(4)). The Act looks at what you use AI for. It does not ban pasting certain words. (In force since 2 February 2025, in stages)
+- [Check] AI Act Art. 4. Does your organisation support AI literacy? Organisations must take measures to support their staff’s AI literacy. Checking before you paste is exactly that. (In force since 2 February 2025, reworded on 27 July 2026)
+
+General information for awareness, not legal advice. “Nothing found” does not mean “safe”.

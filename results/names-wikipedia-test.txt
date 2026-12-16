@@ -1,0 +1,22 @@
+WikiNER, test part, 700 sentences with and 700 without a labelled person, per language
+
+nl: 1002 labelled names
+   v0.1 rules+Edge    names found  18%   sentences without a labelled person that get a name hit   1.0%
+   v0.2 +Rampart      names found  65%   sentences without a labelled person that get a name hit  20.7%
+   list only          names found  36%   sentences without a labelled person that get a name hit   1.1%
+   v0.3 +name list    names found  68%   sentences without a labelled person that get a name hit  10.0%
+   extra hits by v0.3 in those: Saar
+
+fr: 986 labelled names
+   v0.1 rules+Edge    names found  16%   sentences without a labelled person that get a name hit   0.3%
+   v0.2 +Rampart      names found  63%   sentences without a labelled person that get a name hit  10.6%
+   list only          names found  38%   sentences without a labelled person that get a name hit   2.9%
+   v0.3 +name list    names found  67%   sentences without a labelled person that get a name hit   9.4%
+   extra hits by v0.3 in those: Melissa, Antoine, André, André, David Live, Caroline du Nord, Arthur, Max, Suze, Blanche, Manon, Dawn, Marie
+
+en: 999 labelled names
+   v0.1 rules+Edge    names found  26%   sentences without a labelled person that get a name hit   1.4%
+   v0.2 +Rampart      names found  73%   sentences without a labelled person that get a name hit  17.3%
+   list only          names found  31%   sentences without a labelled person that get a name hit   3.3%
+   v0.3 +name list    names found  77%   sentences without a labelled person that get a name hit  14.3%
+   extra hits by v0.3 in those: Whitney, Compostela, Santiago de Compostela, Ellen DeGeneres, May, Max Planck, Max Planck, Max Planck, Max Planck, Stanley, John, Aliyah Bet, Doyle Drive, Arno, Mark, Mason

@@ -1,0 +1,31 @@
+full names (378)
+   v0.1 rules+Edge    found  53%   complete  51%
+   v0.2 +Rampart      found  95%   complete  95%
+   list only          found  96%   complete  96%
+   v0.3 +name list    found  99%   complete  99%
+      not complete: Morgen neemt Patrick Kestens de vergadering over.
+      not complete: Morgen neemt Monique El Khattabi de vergadering over.
+first names on their own (378)
+   v0.1 rules+Edge    found  13%   complete  13%
+   v0.2 +Rampart      found  88%   complete  88%
+   list only          found  96%   complete  96%
+   v0.3 +name list    found 100%   complete 100%
+full names in lower case (126)
+   v0.1 rules+Edge    found   2%   complete   2%
+   v0.2 +Rampart      found  85%   complete  85%
+   list only          found   0%   complete   0%
+   v0.3 +name list    found  85%   complete  85%
+      not complete: marc vandersmissen vroeg gisteren om een loonsverhoging.
+      not complete: luc ouali vroeg gisteren om een loonsverhoging.
+      not complete: emma vandersmissen vroeg gisteren om een loonsverhoging.
+      not complete: isabelle vandersmissen vroeg gisteren om een loonsverhoging.
+      not complete: De klacht tegen marc vandersmissen is nog niet afgehandeld.
+ordinary sentences wrongly flagged (70)
+   v0.1 rules+Edge    0
+   v0.2 +Rampart      11
+   list only          1
+   v0.3 +name list    4
+      Roos is een populaire kleur dit voorjaar.  -> NAME:Roos (rampart)
+      De Koning Albert I-laan krijgt fietspaden.  -> NAME:Albert I-laan (rampart)
+      Martin Luther King Day is a holiday in the US.  -> NAME:Luther King (names)
+      Siemens and Bosch signed a contract.  -> NAME:Siemens (rampart), NAME:Bosch (rampart)

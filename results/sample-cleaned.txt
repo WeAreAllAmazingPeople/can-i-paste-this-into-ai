@@ -1,0 +1,5 @@
+Vat deze nota samen voor de huisarts.
+
+Patiënt [NAME_1] (geboortedatum [DATE_OF_BIRTH_1], rijksregisternummer [NATIONAL_NUMBER_1]) werd op 8 december opgenomen met een longontsteking. Ze neemt medicatie voor diabetes type 2 en woont alleen in de [ADDRESS_1].
+
+Contact: haar broer [NAME_2], [PHONE_1].

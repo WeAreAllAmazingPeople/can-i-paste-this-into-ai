@@ -1,0 +1,28 @@
+full names (192)
+   v0.1 rules+Edge    found  41%   complete  39%
+   v0.2 +Rampart      found  88%   complete  86%
+   list only          found  75%   complete  75%
+   v0.3 +name list    found  98%   complete  98%
+      not complete: Wil je Kwame Mensah bedanken voor de presentatie?
+      not complete: Stel een waarschuwing op voor Kwame Mensah wegens te laat komen.
+      not complete: J’ai travaillé trois ans avec Kwame Mensah à Namur.
+lone first names (96)
+   v0.1 rules+Edge    found   4%   complete   4%
+   v0.2 +Rampart      found  58%   complete  58%
+   list only          found 100%   complete 100%
+   v0.3 +name list    found 100%   complete 100%
+full names in lower case (42)
+   v0.1 rules+Edge    found   0%   complete   0%
+   v0.2 +Rampart      found  60%   complete  60%
+   list only          found 100%   complete 100%
+   v0.3 +name list    found 100%   complete 100%
+addresses (28)
+   v0.1 rules+Edge    found  93%   complete  93%
+   v0.2 +Rampart      found 100%   complete 100%
+   list only          found  71%   complete  71%
+   v0.3 +name list    found 100%   complete 100%
+ordinary sentences wrongly flagged (65)
+   v0.1 rules+Edge    0
+   v0.2 +Rampart      0
+   list only          0
+   v0.3 +name list    0

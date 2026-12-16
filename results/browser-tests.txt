@@ -1,0 +1,47 @@
+
+> can-i-paste-this-into-ai@0.3.1 test:browser
+> node test/browser.mjs
+
+ok   online: both Rampart models load and read the text
+ok   online: example "Patient note (Dutch)" gives clean
+ok   online: example "Job applicant" gives stop
+ok   online: example "Config file" gives clean
+ok   online: example "Strategy memo (Dutch)" gives stop
+ok   online: example "Trouble with the boss (Dutch)" gives cond
+ok   online: example "Harmless question" gives clear
+ok   online: no script errors, no requests to other sites
+ok   online: a newer text cancels the old one
+ok   online: the name list finds a lone first name
+ok   online: places, companies and Claude are not taken for people, real names are
+ok   online: finds a plain name the first version missed
+ok   online: the page cannot send anything to another site
+ok   online: shows all licence texts
+ok   online: "Not an issue" updates the findings, and can be undone
+ok   online: the copied report leaves out the values found
+ok   online: the cleaned-up copy has placeholders and no identifiers
+ok   offline: both Rampart models load and read the text
+ok   offline: example "Patient note (Dutch)" gives clean
+ok   offline: example "Job applicant" gives stop
+ok   offline: example "Config file" gives clean
+ok   offline: example "Strategy memo (Dutch)" gives stop
+ok   offline: example "Trouble with the boss (Dutch)" gives cond
+ok   offline: example "Harmless question" gives clear
+ok   offline: no script errors, no requests to other sites
+ok   offline: a newer text cancels the old one
+ok   offline: the name list finds a lone first name
+ok   offline: places, companies and Claude are not taken for people, real names are
+ok   offline: finds a plain name the first version missed
+     took 26.9 s, longest freeze 86 ms
+ok   offline: a 60,000-character text is read, and the page never freezes for over half a second
+ok   offline: the page cannot send anything to another site
+ok   offline: shows all licence texts
+ok   online: warns while names may still be missing
+ok   online: the small model already works in the meantime, for a name that is not on the list
+ok   online: says so when the large model fails, and offers a retry
+ok   online: the retry works
+ok   phone light: no sideways scrolling
+ok   phone dark: no sideways scrolling
+ok   Gemini Nano (SIMULATED): skips a Dutch text
+ok   Gemini Nano (SIMULATED): gets only the English paragraph; invented quotes are dropped; markup is escaped
+
+Chrome 158.0.8127.107. All checks passed.

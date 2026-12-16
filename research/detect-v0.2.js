@@ -1,0 +1,167 @@
+// Deterministic detectors. Pure functions, no network, no AI.
+const L='(?<![\\p{L}\\p{N}])', R='(?![\\p{L}\\p{N}])';
+const dg=s=>s.replace(/\D/g,'');
+export const mod97=s=>{let r=0;for(const c of s)r=(r*10+ +c)%97;return r};
+export const iban=s=>{s=s.replace(/[\s.-]/g,'').toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s))return false;
+  const n={BE:16,NL:18,FR:27,DE:22,LU:20,ES:24,IT:27,GB:22,PT:25,AT:20,IE:22}[s.slice(0,2)];if(n&&s.length!==n)return false;
+  return mod97((s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55))===1};
+export const luhn=s=>{s=dg(s);let t=0;for(let i=0;i<s.length;i++){let d=+s[s.length-1-i];if(i%2){d*=2;if(d>9)d-=9}t+=d}return t%10===0&&!/^(\d)\1+$/.test(s)};
+export const beNat=s=>{s=dg(s);if(s.length!==11)return false;const m=+s.slice(2,4)%20,d=+s.slice(4,6);if(m>12||d>31)return false;
+  const b=s.slice(0,9),k=+s.slice(9);return 97-mod97(b)===k||97-mod97('2'+b)===k};
+export const bsn=s=>{s=dg(s);if(s.length!==9)return false;let t=0;for(let i=0;i<8;i++)t+=(9-i)*s[i];return (t-s[8])%11===0&&+s>0};
+export const beVat=s=>{s=dg(s);if(s.length===9)s='0'+s;return s.length===10&&/^[01]/.test(s)&&97-mod97(s.slice(0,8))===+s.slice(8)};
+const frNir=s=>{s=s.replace(/\s/g,'');return /^[12]\d{14}$/.test(s)&&97-mod97(s.slice(0,13))===+s.slice(13)};
+
+// cat: secret | id | fin | person | company | marker | special | crime | minor | work
+const cue=w=>new RegExp(L+'(?:'+w+')','iu');
+const before=(t,i,re,n=60)=>re.test(t.slice(Math.max(0,i-n),i));
+const D=[];
+const add=(type,cat,label,ph,re,ok,grp)=>D.push({type,cat,label,ph,re,ok,grp});
+
+add('privkey','secret','Private key','SECRET',/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g);
+add('apikey','secret','API key or token','SECRET',/(?<![\w-])(?:sk-(?:ant-|proj-)?[\w-]{16,}|(?:AKIA|ASIA)[A-Z0-9]{16}|gh[pousr]_\w{30,}|github_pat_\w{30,}|glpat-[\w-]{20,}|AIza[\w-]{35}|xox[abprs]-[\w-]{10,}|hf_\w{30,}|(?:sk|rk|pk)_live_\w{16,}|SG\.[\w-]{16,}\.[\w-]{16,}|npm_\w{36})/g);
+add('jwt','secret','Login token (JWT)','SECRET',/eyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}/g);
+add('connstr','secret','Connection string with password','SECRET',/\b[a-z][a-z+]{2,}:\/\/[^\s:@\/]+:[^\s@\/]+@[^\s"']+/gi);
+add('password','secret','Password or secret','SECRET',/(?<![\p{L}\p{N}])(?:password|passwd|pwd|passphrase|wachtwoord|paswoord|mot de passe|passwort|kennwort|client_secret|secret_?key|api_?key|access_?token|auth_?token|pincode)["']?\s*(?:is|=|:|est|ist)\s*["']?([^\s"',;]{4,})/giu,m=>!/^(?:\*+|x{3,}|your|uw|<|\$\{|process\.|os\.|null|none|true|false|vergeten|required|verplicht|niet|not|nooit)/i.test(m),1);
+add('iban','fin','Bank account (IBAN, checksum valid)','IBAN',/(?<![A-Z0-9])[A-Z]{2}\d{2}(?:[ .-]?[A-Z0-9]){11,30}(?![A-Z0-9])/g,iban);
+add('card','fin','Payment card (checksum valid)','CARD',/(?<![\d.])(?:[3-6]\d{3})(?:[ -]?\d){9,15}(?!\d)/g,s=>dg(s).length>=13&&dg(s).length<=19&&luhn(s));
+add('benat','id','Belgian national number (checksum valid)','NATIONAL_NUMBER',/(?<!\d)\d{2}[. ]?\d{2}[. ]?\d{2}[- ]?\d{3}[. ]?\d{2}(?!\d)/g,beNat);
+add('nir','id','French social security number','NATIONAL_NUMBER',/(?<!\d)[12] ?\d{2} ?\d{2} ?\d{2} ?\d{3} ?\d{3} ?\d{2}(?!\d)/g,frNir);
+add('bsn','id','Dutch BSN','NATIONAL_NUMBER',/(?<!\d)\d{9}(?!\d)/g,(s,t,i)=>bsn(s)&&before(t,i,cue('bsn|burgerservicenummer|sofi'),40));
+add('iddoc','id','Identity document number','ID_DOCUMENT',/(?<![\p{L}\p{N}])(?:identiteitskaart|paspoort|rijbewijs|passport|driving licence|driver'?s license|identity card|id card|passeport|carte d'identit[ée]|permis de conduire|reisepass|personalausweis|eID)(?:\s*(?:nummer|number|nr\.?|no\.?|num[ée]ro|n°|kaart))*\s*(?:is|:|=|est)?\s*([A-Z]{0,3}[\d][\d -]{5,14}\d|[A-Z]{1,3}\d{5,9})/giu,null,1);
+add('email','person','Email address','EMAIL',/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g);
+add('vat','company','Company number (checksum valid)','COMPANY_NO',/(?<![\dA-Z])(?:BE ?)?[01]?\d{3}[. ]?\d{3}[. ]?\d{3}(?!\d)/g,(s,t,i)=>beVat(s)&&(/BE|\./.test(s)||before(t,i,cue('btw|kbo|bce|tva|vat|ondernemingsnummer|company'),40)));
+add('phone','person','Phone number','PHONE',/(?<![\w.,])(?:(?:\+|00)(?:31|32|33|34|39|41|43|44|45|46|47|48|49|351|352|353|1)[ .\/-]?(?:\(0\))?(?:[ .\/-]?\d){7,11}|0\d{1,3}[ .\/-]\d{2,3}(?:[ .\/-]?\d{2,3}){1,3}|04\d{8})(?!\d|\.\d)/g,s=>{const n=dg(s).length;return n>=9&&n<=14});
+add('ip','person','IP address','IP',/(?<![\d.])(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)(?![\d.])/g,(s,t,i)=>!/^(?:127|10|0|255|192\.168)\./.test(s)&&!before(t,i,/v(?:ersion|ersie)?\.? ?$/i,12));
+add('plate','person','Number plate','PLATE',/(?<![\w-])[1-9O]-[A-Z]{3}-\d{3}(?![\w-])/g);
+add('dob','person','Date of birth','DATE_OF_BIRTH',/(?<![\p{L}\p{N}])(?:geboortedatum|geboren(?: op)?|geb\.|date of birth|dob|born(?: on)?|n[ée]e? le|date de naissance|geburtsdatum|geboren am)\s*:?\s*(\d{1,2}[\/. -]\d{1,2}[\/. -]\d{2,4}|\d{4}-\d{2}-\d{2}|\d{1,2}\.? \p{L}{3,9} \d{4})/giu,null,1);
+add('address','person','Street address','ADDRESS',/(?<![\p{L}\p{N}])(?:(?:\p{Lu}[\p{L}'’.-]*\s){0,3}(?:\p{Lu}[\p{L}'’-]*)?(?:straat|laan|steenweg|weg|plein|dreef|kaai|markt|lei|vest|pad|singel|gracht|straße|strasse|platz|allee)\s+\d{1,4}\s?[a-zA-Z]?(?:\s?(?:bus|box|bte)\s?\w{1,4})?|\d{1,4}\s?(?:bis|ter)?,?\s(?:rue|avenue|boulevard|chauss[ée]e|place|quai|all[ée]e|chemin)\s(?:(?:de|du|des|la|le|les|l'|d')\s?)*[\p{L}'’-]+(?:\s\p{Lu}[\p{L}'’-]+)*|(?:rue|avenue|boulevard|chauss[ée]e|place)\s(?:[\p{L}'’-]+\s){1,4}\d{1,4}|\d{1,4}\s(?:\p{Lu}[\p{L}'’-]+\s){1,3}(?:Street|Road|Avenue|Lane|Drive|Square|Court))(?:,?\s(?:B-|BE-)?\d{4,5}(?:\s?[A-Z]{2})?\s\p{Lu}[\p{L}-]+)?(?![\p{L}\p{N}])/gu,s=>/^[\p{Lu}\d]|^(?:rue|avenue|boulevard|chauss|place)/u.test(s)&&!/\s(?:19|20)\d\d$/.test(s));
+add('handle','person','Profile link or handle','PROFILE',/https?:\/\/(?:www\.)?(?:linkedin\.com\/in|facebook\.com|instagram\.com|x\.com|twitter\.com|tiktok\.com)\/@?[\w.%-]+/gi);
+add('gps','person','Exact location (GPS)','LOCATION',/(?<![\d.])-?\d{1,2}\.\d{4,},\s?-?\d{1,3}\.\d{4,}(?![\d.])/g);
+add('ref','person','Customer, patient or case number','REFERENCE',/(?<![\p{L}\p{N}])(?:klant|pati[ëe]nt(?:en)?|dossier|personeels|lidmaatschaps|leerling|student(?:en)?|polis|customer|patient|case|employee|client|member|policy|num[ée]ro de (?:client|dossier|patient)|kunden|akten|personal)[ -]?(?:nummer|number|nr\.?|no\.?|id|code|n°)?\s*[:#=]?\s*([A-Z]{0,4}[-\/]?\d[\d\/.-]{3,14}\d)/giu,(s,t,i)=>!/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(s),1);
+add('firstname','person','Name of a person','NAME',/(?<![\p{L}\p{N}])(?:(?:[Mm]ijn|[Oo]nze?|[Hh]aar|[Zz]ijn|[Hh]un|[Hh]er|[Hh]is|[Tt]heir|[Ss]on|[Ss]a|[Ss]eine?|[Ii]hre?|[Mm]y|[Oo]ur|[Mm]on|[Mm]a|[Nn]otre|[Mm]eine?|[Uu]nsere?)\s(?:baas|collega|vrouw|man|vriend(?:in)?|partner|ex|zoon|dochter|buurman|buurvrouw|klant|manager|moeder|vader|broer|zus|boss|colleague|wife|husband|friend|girlfriend|boyfriend|son|daughter|neighbou?r|client|mother|father|brother|sister|chef|coll[èe]gue|femme|mari|fils|fille|ami|amie|Chef|Kollegin|Kollege|Frau|Mann|Sohn|Tochter)|[Dd]e heer|[Mm]evrouw|[Mm]eneer|[Mm]evr\.|[Dd]hr\.|[Mm]r\.?|[Mm]rs\.?|[Mm]s\.?|[Mm]onsieur|[Mm]adame|[Hh]err|[Ff]rau)\s(\p{Lu}[\p{L}'’-]+(?:\s(?:(?:van|de|der|den|von|el|al|le|du)\s)*\p{Lu}[\p{L}'’-]+){0,2})/gu,null,1);
+
+// vocabulary signals: sensitive topics (nl, fr, en, de)
+const V=(type,cat,label,w)=>D.push({type,cat,label,ph:null,re:new RegExp(L+'(?:'+w+')'+R,'giu'),vocab:true});
+V('health','special','Health','pati[ëe]nt(?:e|en|in|innen|s)?|ziekte\\p{L}*|zieken\\p{L}+|ziekgemeld|arbeidsongeschikt\\p{L}*|diagnos\\p{L}*|diagnostic\\p{L}*|kanker|tumor|diabet\\p{L}*|depressi\\p{L}*|burn-?out|autis\\p{L}*|adhd|hiv|epilepsie|epilepsy|zwanger\\p{L}*|medicatie|medication|longontsteking|operatie|handicap|chemo\\p{L}*|sick leave|illness|cancer|disabilit\\p{L}*|pregnan\\p{L}*|mental health|psychiat\\p{L}*|maladie\\p{L}*|grossesse|enceinte|d[ée]pression|arr[êe]t maladie|traitement m[ée]dical|krankheit\\p{L}*|krankgeschrieben|krebs|schwanger\\p{L}*|behinderung|pneumonia|allerg\\p{L}*|bloedwaarden|blood test');
+V('religion','special','Religion or belief','moslim\\p{L}*|muslim\\p{L}*|musulman\\p{L}*|islam\\p{L}*|katholiek\\p{L}*|catholi\\p{L}*|joods\\p{L}*|jewish|juive?s?|jüdisch\\p{L}*|hindoe\\p{L}*|hindu\\p{L}*|protestant\\p{L}*|atheïst\\p{L}*|atheist\\p{L}*|geloofsovertuiging|ramadan');
+V('politics','special','Political opinion','partijlid\\p{L}*|politieke (?:voorkeur|overtuiging)|stemt op|political (?:opinion|affiliation|views)|votes? for|opinions? politiques?|parteimitglied\\p{L}*');
+V('union','special','Trade union membership','vakbond\\p{L}*|syndicaal|syndicale|syndicat\\p{L}*|trade union\\p{L}*|union (?:member|rep)\\p{L}*|gewerkschaft\\p{L}*|ABVV|ACV|ACLVB|FGTB|CSC');
+V('ethnic','special','Ethnic origin','etnisch\\p{L}*|ethnic\\p{L}*|huidskleur|skin colou?r|migratieachtergrond|racial|origine ethnique|ethnisch\\p{L}*');
+V('sex','special','Sexual orientation or sex life','homoseksue\\p{L}*|homosexu\\p{L}*|biseksue\\p{L}*|bisexual|lesbisch\\p{L}*|lesbian|transgender\\p{L}*|seksuele geaardheid|sexual orientation|orientation sexuelle');
+V('bio','special','Genetic or biometric data','vingerafdruk\\p{L}*|fingerprint\\p{L}*|gezichtsherkenning|facial recognition|dna-?\\p{L}*|biometri\\p{L}*|genetic\\p{L}*|genetisch\\p{L}*|empreintes? digitales?');
+V('crime','crime','Offences or convictions','strafblad|veroordeeld\\p{L}*|veroordeling|criminal record|convicted|conviction|casier judiciaire|condamn[ée]\\p{L}*|vorbestraft|verdachte|suspect|fraudeur\\p{L}*|diefstal');
+V('minor','minor','Children','minderjarig\\p{L}*|leerling\\p{L}*|kleuter\\p{L}*|pupils?|minors?|mineure?s?|[ée]l[èe]ves?|schüler\\p{L}*|kindergarten');
+V('marker','marker','Confidentiality marking','strikt vertrouwelijk|vertrouwelijk\\p{L}*|geheim|geheimhouding\\p{L}*|intern gebruik|niet verspreiden|bedrijfsgeheim\\p{L}*|onder embargo|embargo|confidential|strictly private|internal use only|internal only|do not (?:share|distribute)|not for distribution|nda|non-disclosure|trade secret|unreleased|unpublished|confidentiel\\p{L}*|usage interne|ne pas diffuser|secret professionnel|beroepsgeheim|vertraulich\\p{L}*|nur intern');
+V('strategy','marker','Sounds like business-sensitive information','overname\\p{L}*|overnemen|acquisition|acquire|fusie|merger|term sheet|prijsstrategie|pricing strategy|roadmap|businessplan|business plan|marge\\p{L}*|profit margin|ontslagronde|herstructurering|layoffs?|restructuring|rachat|restructuration|übernahme|aanbesteding|offertebedrag');
+V('salary','work','Pay or personal finances','salaris\\p{L}*|brutoloon|nettoloon|loonbrief\\p{L}*|loonfiche|salary|payslip|salaire|fiche de paie|gehalt|schulden|debts?');
+V('copyright','work','Copyright notice','all rights reserved|alle rechten voorbehouden|tous droits r[ée]serv[ée]s|alle rechte vorbehalten|©|isbn');
+D[D.length-1].re=/(?:all rights reserved|alle rechten voorbehouden|tous droits r[ée]serv[ée]s|alle rechte vorbehalten|©|ISBN[ -:]?[\d-]+)/giu;
+
+const ROLE=/^(?:info|contact|support|sales|hello|hallo|noreply|no-reply|admin|office|hr|jobs|privacy|press|help|helpdesk|webmaster|service|klantendienst)@/i;
+export function detect(text){
+  const out=[];
+  for(const d of D){d.re.lastIndex=0;let m;
+    while((m=d.re.exec(text))){
+      if(!m[0]){d.re.lastIndex++;continue}
+      let v=m[0],i=m.index;
+      if(d.grp){v=m[d.grp];if(v==null)continue;i=m.index+m[0].lastIndexOf(v)}
+      const tr=v.match(/[\s.,;:]+$/);if(tr&&d.type!=='firstname')v=v.slice(0,-tr[0].length);
+      if(d.ok&&!d.ok(v,text,i))continue;
+      let cat=d.cat,label=d.label;
+      if(d.type==='email'&&ROLE.test(v)){cat='company';label='General mailbox'}
+      out.push({start:i,end:i+v.length,value:v,type:d.type,cat,label,ph:d.ph,source:'rules',vocab:!!d.vocab});
+    }}
+  return merge(out);
+}
+const RT={NAME:['name','person','Name of a person','NAME'],ADDRESS:['address','person','Address','ADDRESS'],EMAIL:['email','person','Email address','EMAIL'],PHONE:['phone','person','Phone number','PHONE'],GOV_ID:['iddoc','id','Government identifier','ID_DOCUMENT'],FINANCIAL:['fin','fin','Financial identifier','ACCOUNT'],DOB_KEYED:['dob','person','Date of birth','DATE_OF_BIRTH'],URL_HANDLE:['handle','person','Profile link or handle','PROFILE'],OTHER_ID:['ref','person','Reference number','REFERENCE']};
+// Rampart spans: snap to whole words, drop fragments that are clearly not names.
+export function fromRampart(text,spans){
+  const w=/[\p{L}\p{N}'’_-]/u,out=[];
+  for(const s of spans){
+    if(s.source!=='model'||!RT[s.type])continue;
+    let a=s.start,b=s.end;const frag=a>0&&w.test(text[a])&&w.test(text[a-1]);
+    while(a>0&&w.test(text[a])&&w.test(text[a-1]))a--;
+    while(b<text.length&&w.test(text[b-1])&&w.test(text[b]))b++;
+    const v=text.slice(a,b).trim(),[type,cat,label,ph]=RT[s.type];
+    if(s.type==='NAME'&&(!/^\p{Lu}/u.test(v)||v.length<3||(frag&&s.probability<.8)))continue;
+    if((s.type==='GOV_ID'||s.type==='FINANCIAL'||s.type==='OTHER_ID'||s.type==='PHONE')&&!/\d{4}/.test(dg(v)))continue;
+    if(s.type==='ADDRESS'&&!/\d/.test(v))continue;
+    if(s.probability<.5)continue;
+    a=text.indexOf(v,a);out.push({start:a,end:a+v.length,value:v,type,cat,label,ph,source:'edge',p:s.probability});
+  }
+  return out;
+}
+// Original Rampart: word pieces -> words -> names and addresses. Numbers without a checksum count as a reference, never as an identity number.
+const NM=/^(?:GIVEN_NAME|SURNAME)$/,AD=/^(?:STREET_NAME|BUILDING_NUMBER|SECONDARY_ADDRESS)$/,PLACE=/^(?:ZIP_CODE|CITY)$/,NO=/^(?:TAX_ID|BANK_ACCOUNT|ROUTING_NUMBER|GOVERNMENT_ID|PASSPORT|DRIVERS_LICENSE)$/;
+const PART=/^(?:van|de|der|den|des|von|zu|el|al|la|le|du|di|da|dos|ben|bin|ten|ter|’t|'t)$/i,STREETISH=/(?:straat|laan|steenweg|weg|plein|dreef|kaai|markt|lei|vest|baan|straße|strasse|platz|allee|rue|avenue|boulevard|chauss[ée]e|place|street|road|lane|drive|square)/i;
+export function fromOriginal(text,tokens,min=.4){
+  const words=[],W=/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu;let m,i=0;
+  while(m=W.exec(text)){ // a word takes the most certain label of its pieces
+    const a=m.index,b=a+m[0].length;while(i<tokens.length&&tokens[i].end<=a)i++;
+    let l='O',p=0;for(let j=i;j<tokens.length&&tokens[j].start<b;j++){const t=tokens[j];if(t.label!=='O'&&t.p>=min&&t.p>p){l=t.label;p=t.p}}
+    words.push({a,b,w:m[0],l,p});
+  }
+  const out=[],gap=(x,y)=>text.slice(x.b,y.a),put=(g,type,label,ph)=>{const a=g[0].a,b=g[g.length-1].b;out.push({start:a,end:b,value:text.slice(a,b),type,cat:'person',label,ph,source:'rampart',p:g.reduce((s,x)=>s+x.p,0)/g.length})};
+  for(let k=0;k<words.length;k++){
+    const x=words[k];
+    if(NM.test(x.l)){
+      const g=[x];let j=k+1;
+      for(;j<words.length;j++){const y=words[j];if(!/^\s?\.?\s?$/.test(gap(words[j-1],y))&&!/^ ?['’-] ?$/.test(gap(words[j-1],y)))break;
+        if(NM.test(y.l)){g.push(y);continue}
+        // particles between two name parts: "van der", "El"
+        let z=j;while(z<words.length&&PART.test(words[z].w)&&/^\s$/.test(gap(words[z-1],words[z])))z++;
+        if(z>j&&z<words.length&&NM.test(words[z].l)&&/^\s$/.test(gap(words[z-1],words[z]))){for(let q=j;q<=z;q++)g.push(words[q]);j=z;continue}
+        break}
+      // a first name followed directly by capitalised words: take them as the surname the model missed ("Annelies" + "De Smet")
+      if(g[g.length-1].l==='GIVEN_NAME')for(let q=j,n=0;n<3&&q<words.length&&/^[ ]$/.test(gap(words[q-1],words[q]))&&(/^\p{Lu}\p{L}/u.test(words[q].w)||PART.test(words[q].w));q++,n++){
+        if(/^\p{Lu}/u.test(words[q].w)&&!(PART.test(words[q].w)&&!/^ \p{Lu}/u.test(text.slice(words[q].b)))){for(;j<=q;j++)g.push(words[j]);if(!PART.test(words[q].w))break}}
+      k=j-1;
+      const real=g.filter(y=>NM.test(y.l)),v=text.slice(g[0].a,g[g.length-1].b),cap=/\p{Lu}/u.test(v),mean=real.reduce((s,y)=>s+y.p,0)/real.length;
+      if(/\d/.test(v)||v.length<2)continue;
+      if(!cap&&(real.length<2||mean<.7))continue;       // lower case: only a convincing full name
+      put(g,'name','Name of a person','NAME');
+    }else if(AD.test(x.l)){
+      const g=[x];let j=k+1;for(;j<words.length&&(AD.test(words[j].l)||PLACE.test(words[j].l))&&/^[\s,.\/]{1,3}$/.test(gap(words[j-1],words[j]));j++)g.push(words[j]);
+      k=j-1;const v=text.slice(g[0].a,g[g.length-1].b);
+      if(!g.some(y=>y.l==='STREET_NAME')||!/\d/.test(v)||!(/\p{Lu}/u.test(v)||STREETISH.test(v)))continue;
+      put(g,'address','Address','ADDRESS');
+    }else if(NO.test(x.l)){
+      const g=[x];let j=k+1;for(;j<words.length&&NO.test(words[j].l)&&/^[\s.\/-]{1,2}$/.test(gap(words[j-1],words[j]));j++)g.push(words[j]);
+      k=j-1;const v=text.slice(g[0].a,g[g.length-1].b);if(dg(v).length<5||g[0].p<.6)continue;
+      put(g,'ref','Looks like a personal or reference number','REFERENCE');
+    }
+  }
+  return out;
+}
+const RANK={secret:9,fin:8,id:8,person:6,company:7,marker:3,special:3,crime:3,minor:3,work:2};
+export function merge(list){
+  // identifiers never overlap each other; vocabulary signals may sit anywhere except inside an identifier
+  const s=[...list].sort((a,b)=>RANK[b.cat]-RANK[a.cat]||(a.source==='rules'?0:1)-(b.source==='rules'?0:1)||(b.end-b.start)-(a.end-a.start)),keep=[];
+  for(const x of s){
+    const o=keep.filter(k=>x.start<k.end&&k.start<x.end);
+    if(!o.length){keep.push({...x});continue}
+    // same kind from two detectors: keep the wider one
+    const k=o[0];if(o.length===1&&k.ph&&k.ph===x.ph&&(x.end-x.start)>(k.end-k.start)){k.start=Math.min(k.start,x.start);k.end=Math.max(k.end,x.end);k.grown=true}
+  }
+  return keep.sort((a,b)=>a.start-b.start);
+}
+export function finalize(text,list){return merge(list).map(x=>x.grown?{...x,value:text.slice(x.start,x.end)}:x)}
+export function clean(text,list){
+  const ids={},n={};let out='',p=0;
+  for(const x of list){if(!x.ph)continue;const k=x.ph+'|'+x.value.toLowerCase();
+    if(!ids[k]){n[x.ph]=(n[x.ph]||0)+1;ids[k]=`[${x.ph}_${n[x.ph]}]`}
+    out+=text.slice(p,x.start)+ids[k];p=x.end}
+  return out+text.slice(p);
+}
+const SW={nl:'de het een en van ik je dat niet is zijn voor met op aan er ook naar wat deze werd om bij onze mijn kan hoe heeft',fr:'le la les des une et est que pour dans pas sur avec nous vous je qui au du ce cette mon notre sont',en:'the and of to is in that for it with this you are on be was our my how what from your can',de:'der die das und ist nicht ein eine mit für auf von zu ich wir sie den dem wie wird sind im auch',es:'el los las una que por para con no es en del se mi su como está'};
+export function lang(t){
+  const w=(t.toLowerCase().match(/\p{L}+/gu)||[]),c={};
+  for(const k in SW){const s=new Set(SW[k].split(' '));c[k]=w.filter(x=>s.has(x)).length}
+  const r=Object.entries(c).sort((a,b)=>b[1]-a[1]);return r[0][1]===0||(w.length>12&&r[0][1]/w.length<.06)?'?':r[0][0];
+}
+const G={hr:/(?:sollicita\p{L}*|kandida(?:at|te|ten|ture|tures)|curriculum vitae|(?<!\p{L})cv'?s?(?!\p{L})|job applicant\p{L}*|applicants?|candidates?|shortlist|functioneringsgesprek|performance review|entretien d'embauche|bewerb\p{L}*|evaluatiegesprek)/iu,
+ edu:/(?:(?:grade|score|mark) (?:this|these|the) (?:essays?|exams?|papers?)|(?:verbeter|quoteer|beoordeel) (?:dit|deze|het) (?:examen|opstel|taak|toets)|examen ?antwoord|note cette copie)/iu,
+ credit:/(?:kredietwaardig\p{L}*|kredietaanvraag|creditworth\p{L}*|credit score|loan application|leefloon|uitkeringsaanvraag|insurance claim|schadeclaim|solvabilit[ée])/iu,
+ code:/(?:\bfunction\s*\w*\(|=>\s*[{(]|\bdef \w+\(|^\s*import [\w{*]|\bSELECT\b.+\bFROM\b|#include|<\/\w+>|console\.log|public (?:static|class)|^\s*[A-Z_]{4,}=)/m};
+export function guessPurpose(t){for(const k in G)if(G[k].test(t))return k;return null}
