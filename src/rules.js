@@ -16,6 +16,9 @@ export const PURPOSES={
  emotion:'Read emotions of staff or students',score:'Score people’s behaviour or predict crime',fake:'Make intimate images of a real person'};
 export const PGROUPS=[['Everyday use',['general','code','data','publish','bot']],['Decisions about people',['hr','edu','credit','justice','health']],['Sensitive uses',['emotion','score','fake']]];
 export const WHO={none:'No real people',me:'Only me',others:'Other people',unsure:'Not sure'};
+export const MINOR={no:'No',yes:'Yes',unsure:'Not sure'};
+// the question only makes sense when other people may be in the text, or for images of a person
+export const asksMinor=c=>c.who==='others'||c.who==='unsure'||c.purpose==='fake';
 export const CONF={no:'No',yes:'Yes',unsure:'Not sure'};
 export const LEVELS=[
  {k:'clear',name:'Nothing found to stop you',short:'Nothing found'},
@@ -34,16 +37,19 @@ export function evaluate(c,F,now=new Date()){
   const secret=by('secret'),ids=[...by('id'),...by('fin')],person=by('person'),special=by('special'),crime=by('crime'),minor=by('minor'),hints=by('hint');
   const marks=by('marker').filter(x=>x.type==='marker'),strat=by('marker').filter(x=>x.type==='strategy'),copy=F.filter(x=>x.type==='copyright'),sal=F.filter(x=>x.type==='salary');
   const found=[...ids,...person], open=c.tool==='free'||c.tool==='unknown', loc=c.tool==='local', priv=c.role==='priv';
-  const me=c.who==='me', others=c.who==='others'||(c.who==='unsure'&&found.length>0), fict=c.who==='none';
-  const people=others||me, sensitive=[...special,...crime,...minor];
+  const me=c.who==='me', others=c.who==='others'||(c.who==='unsure'&&(found.length>0||(c.minor==='yes'&&!c.minorAuto))), fict=c.who==='none';
+  const people=others||me, sensitive=[...special,...crime];
+  const kid=c.minor==='yes'&&asksMinor(c), R38={t:'GDPR Recital 38',u:'https://gdpr-info.eu/recitals/no-38/'};
   const toolWord=c.tool==='free'?'a free or personal account':c.tool==='unknown'?'a tool whose terms you don’t know':c.tool==='work'?'an approved work account':'AI on your own device';
 
   if(secret.length)push(loc?1:2,'secret','It contains a password, key or token',
     loc?'Even on your own device, secrets end up in chat history and logs.':'Anyone who can read the chat, its history or the provider’s logs could use it to get in. No account type makes this a good idea.',
     [G(32),G(5,'(1)(f)')],'Replace the secret with a placeholder. If you already pasted it somewhere, change it now.',secret);
 
-  if(c.purpose==='fake')push(3,'ban','You can’t use AI for this in the EU',
-    'Using AI to make realistic intimate or sexual images of an identifiable person without explicit consent has been a banned practice since 2 December 2026. National criminal law may also apply, including in private life.',[A(5,'(1)(ba) and (bb)'),{t:'Regulation (EU) 2026/1744',u:URLS.omni}],'Don’t do this without the person’s explicit consent.');
+  if(c.purpose==='fake'&&kid)push(3,'ban','Sexual images of anyone under 18 are illegal, also when AI makes them',
+    'Consent changes nothing here. In Belgium, making and sharing them is a crime, also in private life. The AI Act bans this use of AI as well.',[A(5,'(1)(ba) and (bb)'),{t:'Regulation (EU) 2026/1744',u:URLS.omni}],'Stop. Did you come across such images? In Belgium, report them to Child Focus or the police.');
+  else if(c.purpose==='fake')push(3,'ban','You can’t use AI for this in the EU',
+    'Using AI to make realistic intimate or sexual images of an identifiable person without explicit consent has been a banned practice since 2 December 2026. National criminal law may also apply, including in private life. If the person is under 18, it is always illegal, with or without consent.',[A(5,'(1)(ba) and (bb)'),{t:'Regulation (EU) 2026/1744',u:URLS.omni}],'Don’t do this without the person’s explicit consent.');
   if(c.purpose==='score')push(3,'ban','This comes close to a banned AI practice',
     'The AI Act bans social scoring that leads to unjustified or unrelated bad treatment, and predicting that someone will commit a crime purely from profiling or personality traits. The ban has applied since 2 February 2025.',[A(5,'(1)(c) and (d)')],'Stop and get legal advice before going further. Removing names does not change the purpose.');
   if(c.purpose==='emotion')push(priv?1:2,'emotion','Reading emotions at work or school is mostly banned',
@@ -63,11 +69,20 @@ export function evaluate(c,F,now=new Date()){
   if(sensitive.length&&others){
     const sp=special.length>0,w=uniq(sensitive.map(x=>x.label.toLowerCase()));
     push(open&&found.length?2:1,'special',found.length?`It links people to sensitive information: ${list(w)}`:`It describes sensitive information about people: ${list(w)}`,
-      (sp?'The GDPR forbids processing this kind of data unless a specific exception applies, such as explicit consent or the provision of care. ':'')+(crime.length?'Information about offences may only be processed under official authority or where the law allows it. ':'')+(minor.length?'Children get extra protection. ':'')+
+      (sp?'The GDPR forbids processing this kind of data unless a specific exception applies, such as explicit consent or the provision of care. ':'')+(crime.length?'Information about offences may only be processed under official authority or where the law allows it. ':'')+
       (!found.length?'There are no names or numbers left, so it now depends on whether someone could still recognise the person from the story.':open?`In ${toolWord} you will rarely have such an exception.`:'An approved or local tool does not remove that requirement.'),
-      [...(sp?[G(9)]:[]),...(crime.length?[G(10)]:[]),...(minor.length?[{t:'GDPR Recital 38',u:'https://gdpr-info.eu/recitals/no-38/'}]:[])],
+      [...(sp?[G(9)]:[]),...(crime.length?[G(10)]:[])],
       found.length?'Remove everything that points to a person, or leave the sensitive detail out.':'Blur rare details such as exact dates, places, job titles and unusual events.',sensitive);
   }else if(special.length&&me)push(open&&ids.length===0?1:1,'special','It says something sensitive about you','You can choose to share your own health, beliefs or private life. Once it is in someone else’s system, taking it back is hard.',[G(9,'(2)'),G(17)],'Leave out what the AI doesn’t need. Turn off training and chat history first.',special);
+
+  if(kid&&others)push(open&&found.length?2:1,'minor','Someone in it is under 18',
+    'The GDPR gives children extra protection, because they may see the risks less well than adults. '+
+    (open?`In ${toolWord}, what you write about them can be stored and reused by an outside company, and they had no say in it. `:loc?'Nothing leaves your device, so the main question is who else can read it there. ':'An approved account helps, but a child’s interests weigh more heavily than an adult’s. Regular use may need an impact assessment. ')+
+    (priv?'The GDPR usually doesn’t bind you in private life, but it is still someone’s child.':HR[c.purpose]||c.purpose==='data'?'Fully automated decisions with serious effects should not be made about children.':''),
+    [R38,...(priv?[]:[G(6,'(1)(f)'),G(35)]),...(!priv&&(HR[c.purpose]||c.purpose==='data')?[{t:'GDPR Recital 71',u:'https://gdpr-info.eu/recitals/no-71/'}]:[])],
+    found.length?'Leave out the child’s name, age, school and class. “A pupil” or “a child” is enough.':'Check whether someone could still recognise the child from the school, class, hobby or event.',minor);
+  else if(c.minor==='unsure'&&others)push(1,'minor','Someone in it may be under 18','Children get extra protection under the GDPR. If someone in the text is under 18, the answer can get stricter.',[R38],'Find out, and answer “Is anyone in it under 18?”.');
+  else if(c.minor==='no'&&others&&c.childHint)push(0,'minor','The text seems to mention a child, but you said nobody is under 18','Your answer counts. Change it if this was a mistake.',[R38],'Check the marked passage once more.',minor);
 
   if(others&&(person.length||c.who==='others')){
     const what=person.length?`It contains personal data of other people: ${names(person)}`:'It is about other people';
@@ -93,7 +108,7 @@ export function evaluate(c,F,now=new Date()){
 
   I.sort((a,b)=>b.level-a.level);
   const level=I.reduce((m,x)=>Math.max(m,x.level),0);
-  return {level,issues:I,ctx:c,flags:{secret,ids,person,special,crime,minor,marks,strat,sal,hints,copy,found,open,loc,priv,me,others,fict,people,sensitive},...legal(c,I,{found,ids,special,crime,minor,sensitive,open,loc,priv,me,others,fict,secret},now)};
+  return {level,issues:I,ctx:c,flags:{secret,ids,person,special,crime,minor,marks,strat,sal,hints,copy,found,open,loc,priv,me,others,fict,people,sensitive},...legal(c,I,{found,ids,special,crime,minor,sensitive,open,loc,priv,me,others,fict,secret,kid:kid&&others,kidMaybe:c.minor==='unsure'&&others},now)};
 }
 // status: 2 applies, 1 check, 0 not triggered
 function legal(c,I,f,now){
@@ -103,13 +118,14 @@ function legal(c,I,f,now){
    {ref:G(4,'(1)'),q:'Is it personal data?',st:s(pd&&f.found.length,pd||c.who==='unsure'),a:f.found.length&&!f.fict?`Yes: ${names(f.found)}. Replacing names by codes is pseudonymisation, and the result is usually still personal data.`:'No identifiers found. A description can still point to one person: “the only female surgeon in Ghent” contains no name.'},
    {ref:G(9),q:'Is it a special category?',st:s(pd&&f.special.length,f.special.length),a:f.special.length?`The text mentions ${list(uniq(f.special.map(x=>x.label.toLowerCase())))}. ${pd?'Linked to a person, this is forbidden unless an exception in paragraph 2 applies.':'Not a problem while it isn’t about a real person.'}`:'No words found about health, beliefs, politics, union membership, origin, sexual life, genetics or biometrics.'},
    {ref:G(10),q:'Is it about offences?',st:s(pd&&f.crime.length,f.crime.length),a:f.crime.length?'Possibly. Criminal convictions and offences may only be processed under official authority or where national or EU law allows it.':'No signs of it.'},
+   {ref:{t:'GDPR Recital 38 and Art. 8',u:'https://gdpr-info.eu/recitals/no-38/'},q:'Is a child involved?',st:f.kid?(f.priv?1:2):f.kidMaybe?1:0,a:f.kid||f.kidMaybe?`${f.kid?'Yes':'Maybe'}. Children get extra protection: their interests weigh more heavily, and they count as vulnerable people. The Belgian age limit of 13 (Article 8) is about children who sign up for an online service themselves. It doesn’t mean you can freely paste something about a 14-year-old.`:'Not according to your answers.'},
    {ref:G(5,'(1)(b)–(c)'),q:'Do you need all of it?',st:on?2:pd?1:0,a:pd?'Purpose limitation and data minimisation: use data only for the reason it was collected, and only what the task needs. This is why a cleanup is usually the quickest fix.':'Good habit, no obligation here.'},
    {ref:G(6),q:'What is your legal basis?',st:on?1:0,a:on?'You need one, such as a contract, a legal duty or a legitimate interest you have weighed up. “It was handy” is not on the list. Your organisation decides this, not the tool.':'Not needed for this text.'},
    {ref:G(13),q:'Do people know?',st:on&&f.others?1:0,a:on&&f.others?'People should be told which kinds of recipients get their data (Articles 13 and 14). Check whether your privacy notice mentions AI tools.':'Not needed for this text.'},
    {ref:G(28),q:'Is there a data processing agreement?',st:!on||f.loc?0:c.tool==='work'?1:2,a:f.loc?'Not needed: no outside company receives the text.':!on?'Not needed for this text.':c.tool==='work'?'There should be. “Approved” should mean your organisation signed one and checked it.':'Required when a company processes personal data for you. Free and personal accounts normally don’t come with one.'},
    {ref:G(44),q:'Does the data leave the EU?',st:!on||f.loc?0:1,a:f.loc?'No, it stays on your device.':!on?'Not relevant for this text.':'Many AI providers are based in, or use servers in, the United States. That needs a valid transfer mechanism under Chapter V (Articles 44 to 49).'},
-   {ref:G(22),q:'Is a machine deciding about someone?',st:hr?2:c.purpose==='data'?1:0,a:hr?'People have the right not to be subject to a purely automated decision with serious effects. A person must really decide, not just click “approve”.':'No sign of it in your answers.'},
-   {ref:G(35),q:'Is an impact assessment needed?',st:on&&(hr||c.purpose==='health'||f.special.length)?1:0,a:on&&(hr||c.purpose==='health'||f.special.length)?'Likely, if this becomes routine: new technology combined with sensitive data or evaluating people is a classic trigger. Ask your DPO.':'Unlikely for a one-off like this.'},
+   {ref:G(22),q:'Is a machine deciding about someone?',st:hr?2:c.purpose==='data'?1:0,a:hr?'People have the right not to be subject to a purely automated decision with serious effects. A person must really decide, not just click “approve”.'+(f.kid?' For children, such automated decisions should be avoided altogether (Recital 71).':''):'No sign of it in your answers.'},
+   {ref:G(35),q:'Is an impact assessment needed?',st:on&&(hr||c.purpose==='health'||f.special.length||f.kid)?1:0,a:on&&(hr||c.purpose==='health'||f.special.length||f.kid)?`Likely, if this becomes routine: new technology combined with ${f.kid?'data about children, ':''}sensitive data or evaluating people is a classic trigger. Ask your DPO.`:'Unlikely for a one-off like this.'},
    {ref:G(33),q:'What if you already pasted it?',st:on&&f.open&&f.found.length?1:0,a:'It may be a data breach. Tell your DPO or manager straight away: your organisation has 72 hours from becoming aware to notify the authority, unless a risk to people is unlikely.'}];
   const d=(y,m,x)=>new Date(y,m-1,x), when=(t,l)=>now>=t?`In force since ${l}`:`Applies from ${l}`;
   const ban=['fake','score','emotion'].includes(c.purpose);

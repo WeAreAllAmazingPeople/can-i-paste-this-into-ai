@@ -52,7 +52,17 @@ V('ethnic','special','Ethnic origin','etnisch\\p{L}*|ethnic\\p{L}*|huidskleur|sk
 V('sex','special','Sexual orientation or sex life','homoseksue\\p{L}*|homosexu\\p{L}*|biseksue\\p{L}*|bisexual|lesbisch\\p{L}*|lesbian|transgender\\p{L}*|seksuele geaardheid|sexual orientation|orientation sexuelle');
 V('bio','special','Genetic or biometric data','vingerafdruk\\p{L}*|fingerprint\\p{L}*|gezichtsherkenning|facial recognition|dna-?\\p{L}*|biometri\\p{L}*|genetic\\p{L}*|genetisch\\p{L}*|empreintes? digitales?');
 V('crime','crime','Offences or convictions','strafblad|veroordeeld\\p{L}*|veroordeling|criminal record|convicted|conviction|casier judiciaire|condamn[ée]\\p{L}*|vorbestraft|verdachte|suspect|fraudeur\\p{L}*|diefstal');
-V('minor','minor','Children','minderjarig\\p{L}*|leerling\\p{L}*|kleuter\\p{L}*|pupils?|minors?|mineure?s?|[ée]l[èe]ves?|schüler\\p{L}*|kindergarten');
+V('minor','minor','Children','minderjarig\\p{L}*|leerling\\p{L}*|scholier\\p{L}*|kleuter\\p{L}*|peuter\\p{L}*|tieners?|pubers?|kinderen|kindje|(?:het|een|mijn|ons|haar|zijn|hun|dit|elk|dat) kind|meisjes?|jongetjes?|baby\\p{L}*|pupils?|minors|a minor(?=[.,;:!?)]|\\s(?:was|is|has|who|under)\\b)|child|children|teenagers?|teens|toddlers?|schoolboys?|schoolgirls?|[ée]l[èe]ves?|enfants?|adolescente?s?|fillettes?|mineure?s? d.[âa]ge|des mineurs|schüler\\p{L}*|kindergarten|jugendliche\\p{L}*');
+// ages under 18. Group 1 is what gets marked.
+const N18='(?:1[0-7]|[1-9])',AGE=(re,ok)=>add('age','minor','Age under 18','AGE',re,ok,1);
+const KID='(?:zoon|zoontje|dochter|dochtertje|kind|jongen|jongetje|meisje|leerling|broertje|zusje|neefje|nichtje|kleinzoon|kleindochter)';
+AGE(new RegExp(`\\p{Lu}[\\p{L}'’-]+\\s(\\(${N18}(?:\\s?(?:jaar|j\\.?|ans|years?|y/?o|Jahre))?\\))`,'gu'),(v,t,i)=>/\p{L}/u.test(v)||(t.slice(Math.max(0,i-45),i).match(/(?:[\p{L}'’-]+\s){1,3}$/u)||[''])[0].trim().split(' ').some(w=>STRONG.has(w)||LAST.has(w.toLowerCase())));   // "Emma Peeters (9)", not "Artikel (3)"
+AGE(new RegExp(`\\p{Lu}[\\p{L}'’-]+,\\s(${N18})(?=,\\s\\p{Ll}|\\s(?:jaar|ans|years?|Jahre))(?!\\s(?:jaar|ans|years?|Jahre)\\s(?:ervaring|geleden|of|experience|ago|d’exp))`,'gu'),(v,t,i)=>{const w=(t.slice(0,i).match(/([\p{L}'’-]+),\s$/u)||[])[1]||'';return STRONG.has(w)||LAST.has(w.toLowerCase())});   // "Emma, 9, ..."
+AGE(new RegExp(`(?<![\\p{L}])${KID}(?:\\s\\p{Lu}[\\p{L}'’-]+){0,3}\\s(van\\s${N18}(?:\\sjaar)?)(?![\\d%€]|[.,]\\d|\\s(?:euro|keer|uur|dagen|weken|maanden))`,'giu'));                              // "dochter Lotte van 12"
+AGE(new RegExp(`(?<![\\d.,])(${N18}[ -]?(?:jarigen?|jährigen?r?|year-olds?|years?[ -]old|jaar oud|Jahre alt|y/?o))(?![\\p{L}])(?!\\s(?:bestaan|contract|overeenkomst|looptijd|garantie|termijn|periode|lening|ervaring|huur|plan|Vertrag|Laufzeit))`,'giu'));
+AGE(new RegExp(`(?<![\\p{L}])((?:aged?|leeftijd|[âa]ge|alter)\\s?:?\\s?${N18})(?![\\d%]|[.,]\\d|\\p{L})`,'giu'));
+AGE(new RegExp(`(?<![\\p{L}])([âa]g[ée]e?s? de ${N18} ans|(?<!y )a ${N18} ans(?! d)|(?:hij|zij|ze) is (?:nog maar |pas )?${N18}(?: jaar)?|(?:he|she)(?:['’]s| is) ${N18}|(?:er|sie) ist ${N18})(?![\\d%€]|[.,]\\d|\\s(?:euro|keer|uur|dagen|weken|maanden|minuten|minutes|hours|days|weeks|cm|meter|feet|ft|points|punten|Uhr|Tage|(?:jaar )?(?:getrouwd|in dienst|geleden)))`,'giu'));
+add('class','minor','School class','CLASS',/(?<![\p{L}])(klas\s[1-6]\s?[A-Z]?|uit\s[1-6][A-CE-J])(?![\p{L}\p{N}])/gu,null,1);                                        // "jongen uit 3B"
 V('marker','marker','Confidentiality marking','strikt vertrouwelijk|vertrouwelijk\\p{L}*|geheim|geheimhouding\\p{L}*|intern gebruik|niet verspreiden|bedrijfsgeheim\\p{L}*|onder embargo|embargo|confidential|strictly private|internal use only|internal only|do not (?:share|distribute)|not for distribution|nda|non-disclosure|trade secret|unreleased|unpublished|confidentiel\\p{L}*|usage interne|ne pas diffuser|secret professionnel|beroepsgeheim|vertraulich\\p{L}*|nur intern');
 V('strategy','marker','Sounds like business-sensitive information','overname\\p{L}*|overnemen|acquisition|acquire|fusie|merger|term sheet|prijsstrategie|pricing strategy|roadmap|businessplan|business plan|marge\\p{L}*|profit margin|ontslagronde|herstructurering|layoffs?|restructuring|rachat|restructuration|übernahme|aanbesteding|offertebedrag');
 V('salary','work','Pay or personal finances','salaris\\p{L}*|brutoloon|nettoloon|loonbrief\\p{L}*|loonfiche|salary|payslip|salaire|fiche de paie|gehalt|schulden|debts?');
@@ -180,10 +190,11 @@ export function fromNames(text){
     }}
   return out;
 }
-// Once a full name is known, its surname on its own counts too ("Jan Peeters ... Peeters").
+// Once a full name is known, its first name and surname on their own count too ("Jan Peeters ... Peeters ... Jan").
 export function surnames(text,list){const out=[],done=new Set();
-  for(const f of list){if(f.ph!=='NAME')continue;const p=f.value.split(/\s+/),s=p[p.length-1];if(p.length<2||s.length<4||!/^\p{Lu}\p{Ll}/u.test(s)||done.has(s))continue;done.add(s);
-    for(const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}-])${s.replace(/[^\p{L}]/gu,'.')}(?![\\p{L}\\p{N}-])`,'gu')))out.push({...f,start:m.index,end:m.index+s.length,value:s})}
+  for(const f of list){if(f.ph!=='NAME')continue;const p=f.value.split(/\s+/);if(p.length<2)continue;
+    for(const s of [p[p.length-1],p[0]]){if(s.length<(s===p[0]?3:4)||!/^\p{Lu}\p{Ll}/u.test(s)||done.has(s))continue;done.add(s);
+    for(const m of text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}-])${s.replace(/[^\p{L}]/gu,'.')}(?![\\p{L}\\p{N}-])`,'gu'))){if(NOTNEXT.test((text.slice(m.index+s.length).match(/^ ([\p{L}]+)/u)||[])[1]||''))continue;out.push({...f,start:m.index,end:m.index+s.length,value:s})}}}
   return out}
 const RANK={secret:9,fin:8,id:8,person:6,company:7,marker:3,special:3,crime:3,minor:3,work:2};
 export function merge(list){
@@ -198,6 +209,14 @@ export function merge(list){
   return keep.sort((a,b)=>a.start-b.start);
 }
 export function finalize(text,list){const l=merge(list);return merge([...l,...surnames(text,l)]).map(x=>x.grown?{...x,value:text.slice(x.start,x.end)}:x)}
+// Does the text itself suggest that someone is under 18? Looks at words, ages, dates of birth and Belgian national numbers.
+export function childSignal(F,now=new Date()){
+  const under=(y,m,d)=>{const a=now.getFullYear()-y-((now.getMonth()+1<m||now.getMonth()+1===m&&now.getDate()<d)?1:0);return a>=0&&a<18},yy=y=>y<100?y+(y<=now.getFullYear()%100?2000:1900):y;
+  return F.find(f=>f.cat==='minor')||F.find(f=>{
+    if(f.type==='dob'){const n=f.value.match(/\d+/g).map(Number);if(/^\d{4}/.test(f.value))return under(n[0],n[1]||1,n[2]||1);return n.length>2?under(yy(n[2]),n[1],n[0]):n.length===2&&under(yy(n[1]),1,1)}
+    if(f.type==='benat'){const s=dg(f.value),b=s.slice(0,9);return 97-mod97('2'+b)===+s.slice(9)&&under(2000+ +s.slice(0,2),+s.slice(2,4)%20||1,+s.slice(4,6)||1)}
+    return false})||null;
+}
 export function clean(text,list){
   const ids={},n={};let out='',p=0;
   for(const x of list){if(!x.ph)continue;const k=x.ph+'|'+x.value.toLowerCase();

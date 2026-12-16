@@ -1,6 +1,6 @@
 # SPEC: Can I paste this into AI?
 
-Version 0.3.1, 16 December 2026. Describes the code in this package as it is. Section 11 lists where it falls short.
+Version 0.4.0, 16 December 2026. Describes the code in this package as it is. Section 11 lists where it falls short.
 
 ## 1. Purpose
 
@@ -38,7 +38,7 @@ text ──> fixed rules ───────┐
      ──> Rampart Edge ──────┤
      ──> Rampart ───────────┼─> findings ──┐
      ──> Gemini Nano (opt.) ┘              ├─> rules ──> verdict + report
-five answers ──────────────────────────────┘
+your answers ──────────────────────────────┘
 ```
 
 | File | Job |
@@ -56,7 +56,7 @@ five answers ──────────────────────�
 
 A **finding** has a start, end, value, type, category, label, source (`rules`, `names`, `edge`, `rampart`, `nano`) and, for identifiers, a placeholder name.
 
-## 4. The five questions
+## 4. The questions
 
 | Question | Answers |
 |---|---|
@@ -64,11 +64,14 @@ A **finding** has a start, end, value, type, category, label, source (`rules`, `
 | Work or private? | Work or study; private life |
 | What do you want the AI to do? | 13 purposes: 5 everyday uses, 5 kinds of decision about people, 3 sensitive uses |
 | Who is the text about? | No real people; only me; other people; not sure |
+| Is anyone in it under 18? | No; yes; not sure. Only shown with "other people", "not sure" or the purpose "intimate images" |
 | Is it confidential? | No; yes; not sure |
 
 "Open tool" below means the first two answers to question 1. "Not sure" about who counts as "other people" once an identifier is found.
 
-After "Clear", or when pasting over an example, purpose returns to everyday writing, and "who" and "confidential" go to "not sure".
+After "Clear", or when pasting over an example, purpose returns to everyday writing, and "who", "under 18" and "confidential" go to "not sure".
+
+**Under 18.** Until the user answers this question, the text decides. If it mentions a child, the answer becomes "Yes", and the page shows which passage caused that. The user's own answer always wins. With "not sure" about who the text is about, only an answer the user gave counts, so a lesson plan "for pupils" doesn't turn into personal data.
 
 ## 5. What is detected
 
@@ -81,7 +84,8 @@ After "Clear", or when pasting over an example, purpose returns to everyday writ
 | Financial | IBAN, payment cards | Checksum |
 | Personal | Email, phone, address, date of birth, IP address, number plate, profile link, GPS position, reference number, name next to a relation or title ("mijn baas Koen") | Patterns; some need a cue word |
 | Company | Company number, general mailbox (`info@`) | Checksum for the number |
-| Sensitive topic | Health, religion, politics, union membership, ethnic origin, sexual orientation, genetic or biometric data, offences, children | Word lists |
+| Sensitive topic | Health, religion, politics, union membership, ethnic origin, sexual orientation, genetic or biometric data, offences | Word lists |
+| Child | Words such as "leerling", "mijn kind" or "teenager"; ages under 18 ("(9)", "van 12", "age 7"); school class ("uit 3B"); date of birth or Belgian national number of someone under 18 | Word lists and patterns. Not: "12 jaar ervaring", "Kind regards", "Bijlage (3)" |
 | Confidential | Confidentiality markings; words that suggest business plans | Word lists |
 | Other | Pay and debts, copyright notices | Word lists |
 
@@ -102,7 +106,7 @@ More rules:
 - The surname is included: "Wim De Smet", "Pieter-Jan Van den Broeck".
 - In lower case, 1,253 distinctive names count on their own. Other clear names count only with a common Belgian surname: "wim claes".
 - Not a person: streets, stadiums and saints ("Jan Breydelstadion", "Sint-Jan"), a few brands ("Albert Heijn"), and "Claude" without a surname, because here that is usually the AI.
-- Once a full name is found, its surname on its own counts too.
+- Once a full name is found, its first name and surname on their own count too.
 
 ### Words that are almost never a person
 
@@ -180,6 +184,9 @@ Every matching rule adds a reason with its own level. The highest level is the v
 | Identity or financial number, unless "no real people" | 2; on-device AI: 1 |
 | Sensitive topic about other people | Open tool with an identifier: 2; otherwise 1 |
 | Sensitive topic about the user | 1 |
+| Someone else in it is under 18 | Open tool with an identifier: 2; otherwise 1 |
+| Not sure whether someone is under 18 | 1 |
+| The text mentions a child, the user says nobody is under 18 | 0, shown as "Good to know" |
 | Personal data of others, work | Open tool with an identifier: 2; otherwise 1 |
 | Personal data of others, private | Open tool with a sensitive topic: 2; otherwise 1 |
 | The user's own details | 1 |
@@ -200,14 +207,14 @@ Every matching rule adds a reason with its own level. The highest level is the v
 2. Same text in all four tools, as it is and cleaned up.
 3. All reasons, with action and legal references.
 4. The text with findings marked, and "Not an issue" for each.
-5. GDPR: 12 questions, each "Applies", "Check this" or "Not here".
+5. GDPR: 13 questions, each "Applies", "Check this" or "Not here".
 6. AI Act: 7 questions, the same way, with dates.
 7. What to do if it was already pasted.
 8. What the check can't see.
 
 **Copy report** gives plain text without the pasted text or the values found.
 
-**Copy cleaned-up version** replaces identifiers with placeholders such as `[NAME_1]`; the same value gets the same placeholder. It is hidden when nothing can be replaced and at level 3. The page says how the verdict changes after cleanup.
+**Copy cleaned-up version** replaces identifiers with placeholders such as `[NAME_1]`; the same value gets the same placeholder. A child's age and class are replaced too. It is hidden when nothing can be replaced and at level 3. The page says how the verdict changes after cleanup.
 
 ## 8. Legal references
 
@@ -215,6 +222,7 @@ Every matching rule adds a reason with its own level. The highest level is the v
 |---|---|
 | Scope, private use | GDPR Art. 2(2)(c); AI Act Art. 2(10) |
 | Personal data, sensitive data, offences | GDPR Art. 4(1), 9, 10, 87 |
+| Children | GDPR Recitals 38 and 71, Art. 8 |
 | Principles, legal basis, information | GDPR Art. 5, 6, 13 |
 | Processor agreement, transfers, security | GDPR Art. 28, 32, 44 |
 | Automated decisions, impact assessment, breaches | GDPR Art. 22, 33, 35 |
@@ -256,9 +264,11 @@ The version is accepted when all of this holds. Output is in `results/`.
 | Check | Where |
 |---|---|
 | Word pieces are grouped into the right names and addresses | `npm test` |
-| All 3,744 tested combinations of text and answers give a complete report | `npm test` |
+| All 11,232 tested combinations of text and answers give a complete report | `npm test` |
 | Cleanup never makes a verdict stricter in the tested text | `npm test` |
-| The six examples give the expected verdict in both versions | `npm run test:browser` |
+| Texts about children are recognised, look-alikes are not | `npm test` |
+| The question about minors appears, fills itself in and follows the user's answer | `npm run test:browser` |
+| The seven examples give the expected verdict in both versions | `npm run test:browser` |
 | A lone first name is found by the list, before the models are needed | `npm run test:browser` |
 | Streets, brands, places and the AI called Claude are left alone | `npm test` |
 | A name the first version missed is now found | `npm run test:browser` |
@@ -314,6 +324,8 @@ These scores flatter: common names are on the list by design. On the first run v
 | Names in capitals only are missed by the list | "JAN PEETERS" |
 | Names in non-Latin scripts are missed | |
 | Unlabelled secrets are missed | Only the user knows |
+| A child is missed when no word, age or date shows it | "Noah maakt zijn huiswerk niet". That is why the page asks |
+| Words like "leerling" also cover adults | The user can answer "No" |
 | The page itself is in English only | |
 
 ## 12. Open decisions
@@ -334,6 +346,7 @@ Code: MIT. Texts: CC BY 4.0. Both © 2026 Amazing People. Parts made by others k
 
 | Version | What changed |
 |---|---|
+| 0.4.0 | Question "Is anyone in it under 18?"; recognises ages, classes and children's dates of birth; a known first name on its own now counts too |
 | 0.3.1 | Licences chosen and completed; online version ready for GitHub Pages, with its own security policy; Gemini Nano online |
 | 0.3.0 | List of first names; filter for places, companies and ordinary words; surnames on their own; tested on independent text |
 | 0.2.0 | Original Rampart added; models moved to a background worker; warning while names may be missing; limits section updated |

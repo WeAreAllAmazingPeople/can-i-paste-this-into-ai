@@ -14,6 +14,7 @@ The owner asked, in this order:
 6. Would WASM add anything? It was already in use, and more of it wouldn't help now.
 7. Add the list of first names and package version 0.3.
 8. Put it on GitHub: MIT for the code, CC BY 4.0 for the texts, credit to Amazing People, licences of others covered, ready for GitHub Pages.
+9. Add the question "Is anyone in it under 18?".
 
 Point 3 arrived during the build and made "Clean it up first" one of the four verdicts.
 
@@ -28,13 +29,16 @@ Point 3 arrived during the build and made "Clean it up first" one of the four ve
 7. **Version 0.2.** Added the original Rampart, tuned the grouping of its output on sentences already used, then tested once on fresh ones. Moved the models to a background worker.
 8. **Version 0.3.** Built the name list from open data, and tested on text that others had labelled. That showed how often Rampart takes places and companies for people, so a second list now filters those.
 9. **Version 0.3.1.** Checked the licence of every part at its source, added the missing texts, and prepared the page for GitHub Pages.
+10. **Version 0.4.** Tested first what the tool did with texts about children. It only noticed words such as "leerling", not ages. Added the question, and patterns that suggest the answer.
 
 ## Decisions
 
 | Decision | Reason |
 |---|---|
 | Fixed rules decide, models only add findings | Predictable, and every reason can be traced |
-| Five questions | The AI Act looks at purpose, which isn't in the text |
+| Questions next to the text | The AI Act looks at purpose, which isn't in the text |
+| A separate question about minors, not an extra answer under "who" | A text can be about adults and children at once |
+| The text may suggest "Yes", the user decides | Asking everything costs attention, and patterns make mistakes |
 | Four verdicts | Separates "a cleanup solves this" from "a cleanup won't help" |
 | Show the same text in four tools | The choice of tool often changes the answer, and that is the lesson |
 | Both Rampart models | The owner's choice. The original does most of the work, Edge answers while it loads |
@@ -81,6 +85,8 @@ Point 3 arrived during the build and made "Clean it up first" one of the four ve
 - The Commission's view that reading emotions from written text falls outside the ban on emotion recognition.
 - The Belgian rules on the national number.
 - Gemini Nano's languages and hardware needs.
+- The Belgian age limit of 13, and that minors count as vulnerable people, from summaries by law firms.
+- What Recital 71 says about children, and that making and sharing AI-made intimate images is a criminal offence in Belgium.
 - The GDPR part of the Digital Omnibus, which was still under negotiation.
 
 Most of this came from summaries of web pages and law firm articles, not from a full reading of the official texts.

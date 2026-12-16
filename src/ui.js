@@ -1,16 +1,16 @@
-import {detect,fromNames,fromRampart,fromOriginal,finalize,clean,guessPurpose} from './detect.js';
+import {detect,fromNames,fromRampart,fromOriginal,finalize,clean,guessPurpose,childSignal} from './detect.js';
 import * as R from './rules.js';
 import * as Nano from './nano.js';
 
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODE=document.documentElement.dataset.mode, MAX=60000;
 const SAMPLES=[
- {n:'Patient note (Dutch)',a:{tool:'free',role:'work',purpose:'general',who:'others',conf:'unsure'},t:`Vat deze nota samen voor de huisarts.
+ {n:'Patient note (Dutch)',a:{tool:'free',role:'work',purpose:'general',who:'others',minor:'no',conf:'unsure'},t:`Vat deze nota samen voor de huisarts.
 
 Patiënt Annelies De Smet (geboortedatum 12/03/1984, rijksregisternummer 84.03.12-998.39) werd op 8 december opgenomen met een longontsteking. Ze neemt medicatie voor diabetes type 2 en woont alleen in de Kerkstraat 14, 9000 Gent.
 
 Contact: haar broer Tom Wouters, 0470 12 34 56.`},
- {n:'Job applicant',a:{tool:'unknown',role:'work',purpose:'hr',who:'others',conf:'no'},t:`Score this candidate from 1 to 10 for our sales role and tell me if we should invite her.
+ {n:'Job applicant',a:{tool:'unknown',role:'work',purpose:'hr',who:'others',minor:'no',conf:'no'},t:`Score this candidate from 1 to 10 for our sales role and tell me if we should invite her.
 
 Sarah Mertens, 34, lives in Leuven. Five years in sales at a bank, then a gap of 14 months because of burn-out. Speaks Dutch, French and English. sarah.mertens@example.com`},
  {n:'Config file',a:{tool:'work',role:'work',purpose:'code',who:'none',conf:'no'},t:`Why does this connection time out?
@@ -22,36 +22,43 @@ AWS_KEY=AKIAIOSFODNN7EXAMPLE`},
  {n:'Strategy memo (Dutch)',a:{tool:'free',role:'work',purpose:'general',who:'none',conf:'yes'},t:`Maak van deze tekst drie slides voor het directiecomité.
 
 Strikt vertrouwelijk. In het tweede kwartaal van 2027 ronden we de overname af van onze grootste concurrent in de Benelux. Tot dan houden we onze prijzen gelijk, daarna verhogen we ze met 8%.`},
- {n:'Trouble with the boss (Dutch)',a:{tool:'free',role:'priv',purpose:'general',who:'others',conf:'no'},t:`Mijn baas Koen negeert al weken mijn mails en neemt beslissingen zonder mij. Hoe pak ik dat gesprek het best aan zonder dat het ontploft?`},
+ {n:'Trouble with the boss (Dutch)',a:{tool:'free',role:'priv',purpose:'general',who:'others',minor:'no',conf:'no'},t:`Mijn baas Koen negeert al weken mijn mails en neemt beslissingen zonder mij. Hoe pak ik dat gesprek het best aan zonder dat het ontploft?`},
+ {n:'Pupil at school (Dutch)',a:{tool:'free',role:'work',purpose:'general',who:'others',conf:'no'},t:`Schrijf een vriendelijk bericht aan de ouders van Noor Claes (9) uit 3B.
+
+Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk niet. We willen graag samen een gesprek plannen.`},
  {n:'Harmless question',a:{tool:'free',role:'priv',purpose:'general',who:'none',conf:'no'},t:`Explain how photosynthesis works to a ten-year-old, in five sentences and with one fun comparison.`}];
 
+// minor: what the person answered, or undefined: then the text decides, and the form shows it
 let A={...SAMPLES[0].a}, isSample=true, ignored=new Set(), worker=null, ramStep=0, ramState='idle', ramSpans=[], nanoSpans=[], nanoNote='', run=0, last=null;
 const key=f=>f.type+'|'+f.value.toLowerCase();
 
 // ---------- form
 const radios=(q,o)=>{document.querySelector(`[data-q=${q}]`).innerHTML=Object.entries(o).map(([k,v])=>`<label><input type="radio" name="${q}" id="${q}-${k}" value="${k}"><span>${v}</span></label>`).join('')};
-radios('tool',R.TOOLS);radios('role',R.ROLES);radios('who',R.WHO);radios('conf',R.CONF);
+radios('tool',R.TOOLS);radios('role',R.ROLES);radios('who',R.WHO);radios('minor',R.MINOR);radios('conf',R.CONF);
 $('purpose').innerHTML=R.PGROUPS.map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}">${R.PURPOSES[k]}</option>`).join('')}</optgroup>`).join('');
 $('samples').innerHTML=SAMPLES.map((s,i)=>`<button type="button" class="chip" data-s="${i}">${s.n}</button>`).join('');
 const showAnswers=()=>{for(const k of ['tool','role','who','conf'])$(`${k}-${A[k]}`).checked=true;$('purpose').value=A.purpose};
 $('q').addEventListener('change',e=>{A[e.target.name||'purpose']=e.target.value;render()});
 $('samples').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=SAMPLES[b.dataset.s];A={...s.a};isSample=true;$('text').value=s.t;showAnswers();changed(0)});
-$('clear').addEventListener('click',()=>{$('text').value='';isSample=false;A={...A,purpose:'general',who:'unsure',conf:'unsure'};showAnswers();changed(0);$('text').focus()});
+$('clear').addEventListener('click',()=>{$('text').value='';isSample=false;A={...A,purpose:'general',who:'unsure',conf:'unsure',minor:undefined};showAnswers();changed(0);$('text').focus()});
 let timer;function changed(ms=350){clearTimeout(timer);ignored=new Set();ramSpans=[];nanoSpans=[];nanoNote='';run++;$('exnote').hidden=!isSample;$('clear').textContent=isSample?'Clear and paste mine':'Clear';timer=setTimeout(()=>{render();readRampart();nanoUI()},ms)}
-$('text').addEventListener('input',()=>{if(isSample){isSample=false}changed()});
-$('text').addEventListener('paste',()=>{if(isSample){$('text').select();A={...A,purpose:'general',who:'unsure',conf:'unsure'};showAnswers()}});
+$('text').addEventListener('input',()=>{if(isSample){isSample=false;A.minor=undefined}changed()});
+$('text').addEventListener('paste',()=>{if(isSample){$('text').select();A={...A,purpose:'general',who:'unsure',conf:'unsure',minor:undefined};showAnswers()}});
 
 // ---------- evaluation
 function state(){
   const text=$('text').value, all=finalize(text,[...detect(text),...fromNames(text),...ramSpans,...nanoSpans]), F=all.filter(f=>!ignored.has(key(f)));
-  const guess=guessPurpose(text), ctx={...A,guess};
+  const guess=guessPurpose(text), hint=childSignal(F), asks=R.asksMinor(A), ctx={...A,guess,minor:asks?A.minor||(hint?'yes':'unsure'):'no',minorAuto:!A.minor,childHint:!!hint};
   const cleaned=F.filter(f=>!f.ph);
   const matrix=Object.keys(R.TOOLS).map(t=>[t,R.evaluate({...ctx,tool:t},F).level,R.evaluate({...ctx,tool:t},cleaned).level]);
-  return {text,all,F,ctx,res:R.evaluate(ctx,F),after:R.evaluate(ctx,cleaned),matrix,cleanText:clean(text,F),n:new Set(F.filter(f=>f.ph).map(f=>f.ph+f.value.toLowerCase())).size};
+  return {text,all,F,ctx,hint,asks,res:R.evaluate(ctx,F),after:R.evaluate(ctx,cleaned),matrix,cleanText:clean(text,F),n:new Set(F.filter(f=>f.ph).map(f=>f.ph+f.value.toLowerCase())).size};
 }
 const tick='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 10h12M10 4.5 15.5 10 10 15.5"/></svg>';
 function render(){
   const s=last=state(), {res,F}=s, empty=!s.text.trim(), L=R.LEVELS[res.level], V=$('verdict');
+  // follow-up question about minors
+  $('minorq').hidden=!s.asks;$(`minor-${s.asks?s.ctx.minor:'unsure'}`).checked=true;
+  const auto=s.asks&&!A.minor&&s.hint;$('minornote').hidden=!auto;$('minornote').textContent=auto?(s.hint.cat==='minor'?`Filled in because the text says “${s.hint.value}”. Change it if that’s wrong.`:'Filled in because of a date of birth in the text. Change it if that’s wrong.'):'';
   V.dataset.l=$('bar').dataset.l=empty?'idle':L.k;
   for(const id of ['why','found','gdpr','aiact','mx','copyrep'])$(id).hidden=empty;document.querySelector('nav').hidden=empty;
   if(empty){$('vt').textContent='Paste a text to get an answer';$('vr').textContent='Nothing leaves this page.';$('vdo').innerHTML='';$('copyclean').hidden=true;$('vnote').textContent='';$('bar').hidden=true;return}
@@ -92,7 +99,7 @@ $('copyrep').addEventListener('click',e=>copy(e.currentTarget,report(),'Report c
 function report(){ // never contains the pasted text or the values found
   const {res,F,after,matrix}=last,N=x=>R.LEVELS[x].name,ST=['Not here','Check','Applies'],c={};F.forEach(f=>c[f.label]=(c[f.label]||0)+1);
   return [`CAN I PASTE THIS INTO AI?`,`Answer: ${N(res.level)}`,`Date: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`,...($('pend').hidden?[]:[`Note: ${$('pend').textContent}`]),'',
-   'YOUR ANSWERS',`Tool: ${R.TOOLS[A.tool]}`,`Context: ${R.ROLES[A.role]}`,`Purpose: ${R.PURPOSES[A.purpose]}`,`About: ${R.WHO[A.who]}`,`Confidential: ${R.CONF[A.conf]}`,'',
+   'YOUR ANSWERS',`Tool: ${R.TOOLS[A.tool]}`,`Context: ${R.ROLES[A.role]}`,`Purpose: ${R.PURPOSES[A.purpose]}`,`About: ${R.WHO[A.who]}`,...(last.asks?[`Anyone under 18: ${R.MINOR[last.ctx.minor]}${last.ctx.minorAuto&&last.hint?' (suggested by the text)':''}`]:[]),`Confidential: ${R.CONF[A.conf]}`,'',
    'FOUND (values left out on purpose)',...(Object.keys(c).length?Object.entries(c).map(([k,v])=>`- ${k}: ${v}`):['- Nothing']),'',
    'WHY',...(res.issues.length?res.issues.flatMap(i=>[`- [${i.level?R.LEVELS[i.level].short:'Good to know'}] ${i.title}`,`  ${i.why}`,`  Do: ${i.act}`,`  See: ${i.law.map(l=>l.t).join('; ')}`]):['- No rule was triggered']),'',
    'SAME TEXT, OTHER TOOL (as it is / cleaned up)',...matrix.map(([t,a,b])=>`- ${R.TOOLSHORT[t]}: ${R.LEVELS[a].short} / ${R.LEVELS[b].short}`),'',

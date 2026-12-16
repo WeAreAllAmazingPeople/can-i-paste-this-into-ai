@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 {{csp}}
 <title>Can I paste this into AI?</title>
-<meta name="claude:search" content="A pre-paste checker for AI chatbots. Paste a text, answer five short questions, and get a colour-coded verdict with reasons, GDPR and EU AI Act references, and what to fix. Runs in the browser with pattern rules and a small local model. Navy page with a teal, yellow, orange and red verdict band. Also: PII checker, AI privacy check, DLP check, traffic light for AI.">
+<meta name="claude:search" content="A pre-paste checker for AI chatbots. Paste a text, answer up to six short questions, and get a colour-coded verdict with reasons, GDPR and EU AI Act references, and what to fix. Runs in the browser with pattern rules and a small local model. Navy page with a teal, yellow, orange and red verdict band. Also: PII checker, AI privacy check, DLP check, traffic light for AI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 {{fonts}}
@@ -57,6 +57,7 @@ fieldset{border:0;margin:0 0 18px;padding:0}.opts{display:flex;flex-wrap:wrap;ga
    <fieldset><legend>Is this for work or private?</legend><div class="opts" data-q="role"></div></fieldset>
    <div style="margin-bottom:18px"><label class="lab" for="purpose">What do you want the AI to do?</label><select id="purpose"></select></div>
    <fieldset><legend>Who is the text about?</legend><div class="opts" data-q="who"></div></fieldset>
+   <fieldset id="minorq"><legend>Is anyone in it under 18?</legend><div class="opts" data-q="minor"></div><p class="small" id="minornote" role="status" hidden style="margin:8px 0 0"></p></fieldset>
    <fieldset style="margin:0"><legend>Is it confidential?</legend><div class="opts" data-q="conf"></div></fieldset>
   </form>
  </div>

@@ -1,182 +1,218 @@
 
-> can-i-paste-this-into-ai@0.3.1 test
+> can-i-paste-this-into-ai@0.4.0 test
 > node --test test/unit.test.mjs
 
 TAP version 13
 # Subtest: finds structured identifiers
 ok 1 - finds structured identifiers
   ---
-  duration_ms: 33.008856
+  duration_ms: 48.813614
   type: 'test'
   ...
 # Subtest: rejects numbers with a wrong checksum
 ok 2 - rejects numbers with a wrong checksum
   ---
-  duration_ms: 1.086627
+  duration_ms: 1.06958
   type: 'test'
   ...
 # Subtest: finds addresses in Dutch and French
 ok 3 - finds addresses in Dutch and French
   ---
-  duration_ms: 0.4811
+  duration_ms: 0.716851
   type: 'test'
   ...
 # Subtest: finds names next to a relation or title
 ok 4 - finds names next to a relation or title
   ---
-  duration_ms: 0.187465
+  duration_ms: 0.299225
   type: 'test'
   ...
 # Subtest: finds secrets
 ok 5 - finds secrets
   ---
-  duration_ms: 0.300743
+  duration_ms: 0.455155
   type: 'test'
   ...
 # Subtest: leaves ordinary text alone
 ok 6 - leaves ordinary text alone
   ---
-  duration_ms: 0.286877
+  duration_ms: 0.5264
   type: 'test'
   ...
 # Subtest: treats info@ as a general mailbox, not a person
 ok 7 - treats info@ as a general mailbox, not a person
   ---
-  duration_ms: 0.14156
+  duration_ms: 0.222188
   type: 'test'
   ...
 # Subtest: repairs or drops weak Rampart spans
 ok 8 - repairs or drops weak Rampart spans
   ---
-  duration_ms: 1.267545
+  duration_ms: 1.406929
   type: 'test'
   ...
 # Subtest: groups word pieces from the original Rampart
 ok 9 - groups word pieces from the original Rampart
   ---
-  duration_ms: 3.122393
+  duration_ms: 4.197716
   type: 'test'
   ...
 # Subtest: drops weak hits from the original Rampart
 ok 10 - drops weak hits from the original Rampart
   ---
-  duration_ms: 0.428644
+  duration_ms: 0.581346
   type: 'test'
   ...
 # Subtest: three finders that agree give one finding, the widest
 ok 11 - three finders that agree give one finding, the widest
   ---
-  duration_ms: 0.492181
+  duration_ms: 2.245182
   type: 'test'
   ...
 # Subtest: the list finds first names, with or without a surname
 ok 12 - the list finds first names, with or without a surname
   ---
-  duration_ms: 6.114265
+  duration_ms: 7.213135
   type: 'test'
   ...
 # Subtest: names that are also words need context
 ok 13 - names that are also words need context
   ---
-  duration_ms: 2.848477
+  duration_ms: 3.443631
   type: 'test'
   ...
 # Subtest: leaves streets, saints, brands and the AI called Claude alone
 ok 14 - leaves streets, saints, brands and the AI called Claude alone
   ---
-  duration_ms: 0.45022
+  duration_ms: 2.375429
   type: 'test'
   ...
-# Subtest: a known surname on its own counts too
-ok 15 - a known surname on its own counts too
+# Subtest: a known surname or first name on its own counts too
+ok 15 - a known surname or first name on its own counts too
   ---
-  duration_ms: 0.153985
+  duration_ms: 2.442526
+  type: 'test'
+  ...
+# Subtest: cleanup also replaces the age and the class of a child
+ok 16 - cleanup also replaces the age and the class of a child
+  ---
+  duration_ms: 1.024229
   type: 'test'
   ...
 # Subtest: drops places, companies and ordinary words that a model took for a name
-ok 16 - drops places, companies and ordinary words that a model took for a name
+ok 17 - drops places, companies and ordinary words that a model took for a name
   ---
-  duration_ms: 0.416312
+  duration_ms: 0.687481
   type: 'test'
   ...
 # Subtest: cleanup gives the same value the same placeholder
-ok 17 - cleanup gives the same value the same placeholder
+ok 18 - cleanup gives the same value the same placeholder
   ---
-  duration_ms: 0.234871
+  duration_ms: 0.425777
   type: 'test'
   ...
 # Subtest: verdict 0: nothing found
-ok 18 - verdict 0: nothing found
+ok 19 - verdict 0: nothing found
   ---
-  duration_ms: 4.303534
+  duration_ms: 3.538268
   type: 'test'
   ...
 # Subtest: verdict 1: conditions with an approved account
-ok 19 - verdict 1: conditions with an approved account
+ok 20 - verdict 1: conditions with an approved account
   ---
-  duration_ms: 1.310012
+  duration_ms: 1.73459
   type: 'test'
   ...
 # Subtest: verdict 2: clean up first in a free account
-ok 20 - verdict 2: clean up first in a free account
+ok 21 - verdict 2: clean up first in a free account
   ---
-  duration_ms: 0.139717
+  duration_ms: 0.239165
   type: 'test'
   ...
 # Subtest: verdict 3: confidential text in a free account, even after cleanup
-ok 21 - verdict 3: confidential text in a free account, even after cleanup
+ok 22 - verdict 3: confidential text in a free account, even after cleanup
   ---
-  duration_ms: 0.196777
+  duration_ms: 0.378964
   type: 'test'
   ...
 # Subtest: verdict 3: banned uses, whatever the tool
-ok 22 - verdict 3: banned uses, whatever the tool
+ok 23 - verdict 3: banned uses, whatever the tool
   ---
-  duration_ms: 0.606578
+  duration_ms: 1.116319
   type: 'test'
   ...
 # Subtest: secrets: clean up in any online tool, conditions on device
-ok 23 - secrets: clean up in any online tool, conditions on device
+ok 24 - secrets: clean up in any online tool, conditions on device
   ---
-  duration_ms: 0.165427
+  duration_ms: 0.35658
   type: 'test'
   ...
 # Subtest: health plus identifier drops from 2 to 1 after cleanup
-ok 24 - health plus identifier drops from 2 to 1 after cleanup
+ok 25 - health plus identifier drops from 2 to 1 after cleanup
   ---
-  duration_ms: 0.224124
+  duration_ms: 0.305178
   type: 'test'
   ...
 # Subtest: AI Act dates switch from future to in force
-ok 25 - AI Act dates switch from future to in force
+ok 26 - AI Act dates switch from future to in force
   ---
-  duration_ms: 0.26057
+  duration_ms: 0.485186
   type: 'test'
   ...
 # Subtest: every combination of answers gives a complete report
-ok 26 - every combination of answers gives a complete report
+ok 27 - every combination of answers gives a complete report
   ---
-  duration_ms: 129.427108
+  duration_ms: 465.089603
   type: 'test'
   ...
 # Subtest: cleanup never makes the verdict stricter
-ok 27 - cleanup never makes the verdict stricter
+ok 28 - cleanup never makes the verdict stricter
   ---
-  duration_ms: 39.466579
+  duration_ms: 112.857403
   type: 'test'
   ...
 # Subtest: language guess, and Nano never gets Dutch paragraphs
-ok 28 - language guess, and Nano never gets Dutch paragraphs
+ok 29 - language guess, and Nano never gets Dutch paragraphs
   ---
-  duration_ms: 0.455981
+  duration_ms: 0.715304
   type: 'test'
   ...
-1..28
-# tests 28
+# Subtest: recognises that a text is about a child
+ok 30 - recognises that a text is about a child
+  ---
+  duration_ms: 27.420561
+  type: 'test'
+  ...
+# Subtest: does not take other numbers and words for a child
+ok 31 - does not take other numbers and words for a child
+  ---
+  duration_ms: 2.332058
+  type: 'test'
+  ...
+# Subtest: under 18: stricter in private use, clearer at work, and gone again after cleanup
+ok 32 - under 18: stricter in private use, clearer at work, and gone again after cleanup
+  ---
+  duration_ms: 0.308767
+  type: 'test'
+  ...
+# Subtest: under 18: only counts when other people can be in the text, and the own answer wins
+ok 33 - under 18: only counts when other people can be in the text, and the own answer wins
+  ---
+  duration_ms: 0.141657
+  type: 'test'
+  ...
+# Subtest: intimate images of a minor: consent is never offered as a way out
+ok 34 - intimate images of a minor: consent is never offered as a way out
+  ---
+  duration_ms: 0.220069
+  type: 'test'
+  ...
+1..34
+# tests 34
 # suites 0
-# pass 28
+# pass 34
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 306.421634
+# duration_ms 788.958593

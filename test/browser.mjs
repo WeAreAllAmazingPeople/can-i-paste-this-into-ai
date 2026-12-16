@@ -12,7 +12,7 @@ const open=async(url,w,h,o={},init)=>{const c=await b.newContext({viewport:{widt
   p.on('request',r=>{if(!r.url().startsWith(WEB)&&!/^(file|data|blob):/.test(r.url()))p.ext.push(r.url())});if(init)await p.addInitScript(init);await p.goto(url);return p};
 const ready=p=>p.locator('#rst',{hasText:/^Done$/}).waitFor({timeout:40000});
 const shot=(p,n,o={})=>SHOT?p.screenshot({path:`${SHOT}/${n}.png`,...o}):0;
-const EXPECT=[['Patient note (Dutch)','clean'],['Job applicant','stop'],['Config file','clean'],['Strategy memo (Dutch)','stop'],['Trouble with the boss (Dutch)','cond'],['Harmless question','clear']];
+const EXPECT=[['Patient note (Dutch)','clean'],['Job applicant','stop'],['Config file','clean'],['Strategy memo (Dutch)','stop'],['Trouble with the boss (Dutch)','cond'],['Pupil at school (Dutch)','clean'],['Harmless question','clear']];
 for(const [n,url] of [['online',WEB],['offline',OFF]]){
   const p=await open(url,1280,900);
   await step(`${n}: both Rampart models load and read the text`,async()=>{await ready(p);assert.equal(await p.locator('#pend').isHidden(),true)});
@@ -25,6 +25,13 @@ for(const [n,url] of [['online',WEB],['offline',OFF]]){
   await step(`${n}: finds a plain name the first version missed`,async()=>{await p.fill('#text','Sarah Mertens called yesterday.');await p.locator('#flist mark',{hasText:/^Sarah Mertens$/}).waitFor({timeout:5000})});
   if(n==='offline')await step('offline: a 60,000-character text is read, and the page never freezes for over half a second',async()=>{await p.evaluate(()=>{window.__m=0;let l=performance.now();const f=()=>{const n=performance.now();window.__m=Math.max(window.__m,n-l);l=n;setTimeout(f,10)};f()});const t='Het project loopt goed en Pieter Janssens is tevreden over de planning van deze week. '.repeat(710);const a=Date.now();await p.fill('#text',t);await p.waitForTimeout(400);await p.locator('#rst',{hasText:/^Done/}).waitFor({timeout:60000});const m=Math.round(await p.evaluate('window.__m'));console.log('     took '+((Date.now()-a)/1000).toFixed(1)+' s, longest freeze '+m+' ms');assert.ok(m<500)});
   await step(`${n}: the page cannot send anything to another site`,async()=>assert.equal(await p.evaluate(()=>fetch('https://example.com').then(()=>'sent',()=>'blocked')),'blocked'));
+  await step(`${n}: the question about minors appears, fills itself in, and follows the own answer`,async()=>{const on=id=>p.locator('#'+id).isChecked(),vis=()=>p.locator('#minorq').isVisible();
+    await p.locator('#samples button').last().click();await p.waitForTimeout(500);assert.equal(await vis(),false);
+    await p.locator('#samples button',{hasText:'Pupil'}).click();await p.waitForTimeout(500);assert.equal(await vis(),true);assert.ok(await on('minor-yes'));assert.match(await p.innerText('#minornote'),/Filled in because/);assert.match(await p.innerText('#issues'),/Someone in it is under 18/);
+    await p.locator('label:has(#minor-no)').click();assert.ok(await on('minor-no'));assert.equal(await p.locator('#minornote').isHidden(),true);assert.match(await p.innerText('#issues'),/you said nobody is under 18/);
+    await p.locator('label:has(#who-me)').click();assert.equal(await vis(),false);
+    await p.click('#clear');await p.locator('label:has(#who-others)').click();await p.fill('#text','Dit is een gewone zin over iemand.');await p.waitForTimeout(500);assert.ok(await on('minor-unsure'));
+    await p.fill('#text','Mijn zoon van 9 slaapt slecht.');await p.waitForTimeout(500);assert.ok(await on('minor-yes'))});
   await step(`${n}: shows all licence texts`,async()=>{await p.locator('#lic summary').click();await p.locator('#lict',{hasText:'Copyright (c) 2026 Amazing People'}).waitFor({timeout:8000});const t=await p.locator('#lict').textContent();
     for(const x of ['Copyright 2026 National Design Studio','CC0 1.0 Universal','Copyright (c) Microsoft Corporation','Apache License','Faker','Pieter-Jan Scheir','SIL OPEN FONT LICENSE','University of Illinois','protocolbuffers/protobuf'])assert.ok(t.includes(x),x)});
   if(n==='online'){await p.locator('#samples button').first().click();await p.waitForTimeout(600);await shot(p,'desktop-full',{fullPage:true});
