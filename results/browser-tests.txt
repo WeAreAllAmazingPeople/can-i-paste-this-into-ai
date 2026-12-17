@@ -1,5 +1,5 @@
 
-> can-i-paste-this-into-ai@0.4.0 test:browser
+> can-i-paste-this-into-ai@0.5.0 test:browser
 > node test/browser.mjs
 
 ok   online: both Rampart models load and read the text
@@ -34,7 +34,7 @@ ok   offline: a newer text cancels the old one
 ok   offline: the name list finds a lone first name
 ok   offline: places, companies and Claude are not taken for people, real names are
 ok   offline: finds a plain name the first version missed
-     took 31.0 s, longest freeze 147 ms
+     took 34.5 s, longest freeze 122 ms
 ok   offline: a 60,000-character text is read, and the page never freezes for over half a second
 ok   offline: the page cannot send anything to another site
 ok   offline: the question about minors appears, fills itself in, and follows the own answer
@@ -45,6 +45,36 @@ ok   online: says so when the large model fails, and offers a retry
 ok   online: the retry works
 ok   phone light: no sideways scrolling
 ok   phone dark: no sideways scrolling
+ok   online: a Dutch browser gets a Dutch page
+ok   online: in Dutch, example 1 also gives clean, with no English on the page
+ok   online: in Dutch, example 2 also gives stop, with no English on the page
+ok   online: in Dutch, example 3 also gives clean, with no English on the page
+ok   online: in Dutch, example 4 also gives stop, with no English on the page
+ok   online: in Dutch, example 5 also gives cond, with no English on the page
+ok   online: in Dutch, example 6 also gives clean, with no English on the page
+ok   online: in Dutch, example 7 also gives clear, with no English on the page
+ok   online: switching language keeps the text, the answers and the ignored findings
+ok   online: the choice is remembered, and is the only thing stored
+ok   online: an example switches along to the other language
+ok   online: no script errors, no requests to other sites in Dutch
+ok   online: the report and the cleaned-up copy are in Dutch
+ok   offline: a Dutch browser gets a Dutch page
+ok   offline: in Dutch, example 1 also gives clean, with no English on the page
+ok   offline: in Dutch, example 2 also gives stop, with no English on the page
+ok   offline: in Dutch, example 3 also gives clean, with no English on the page
+ok   offline: in Dutch, example 4 also gives stop, with no English on the page
+ok   offline: in Dutch, example 5 also gives cond, with no English on the page
+ok   offline: in Dutch, example 6 also gives clean, with no English on the page
+ok   offline: in Dutch, example 7 also gives clear, with no English on the page
+ok   offline: switching language keeps the text, the answers and the ignored findings
+ok   offline: the choice is remembered, and is the only thing stored
+ok   offline: an example switches along to the other language
+ok   offline: no script errors, no requests to other sites in Dutch
+ok   online: a browser in another language gets English, unless Dutch is further down its list
+ok   online: ?lang=nl in the link wins, and the switch updates the link
+ok   online: works when the browser blocks storage
+ok   phone 320 px wide in Dutch: no sideways scrolling
+ok   phone 390 px wide in Dutch: no sideways scrolling
 ok   Gemini Nano (SIMULATED): skips a Dutch text
 ok   Gemini Nano (SIMULATED): gets only the English paragraph; invented quotes are dropped; markup is escaped
 

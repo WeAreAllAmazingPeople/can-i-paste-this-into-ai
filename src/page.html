@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 {{csp}}
-<title>Can I paste this into AI?</title>
-<meta name="claude:search" content="A pre-paste checker for AI chatbots. Paste a text, answer up to six short questions, and get a colour-coded verdict with reasons, GDPR and EU AI Act references, and what to fix. Runs in the browser with pattern rules and a small local model. Navy page with a teal, yellow, orange and red verdict band. Also: PII checker, AI privacy check, DLP check, traffic light for AI.">
+<title>{{title}}</title>
+<meta name="claude:search" content="A pre-paste checker for AI chatbots. Paste a text, answer up to six short questions, and get a colour-coded verdict with reasons, GDPR and EU AI Act references, and what to fix. Runs in the browser with pattern rules and a small local model. Navy page with a teal, yellow, orange and red verdict band. In English and Dutch. Also: PII checker, AI privacy check, DLP check, traffic light for AI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 {{fonts}}
@@ -25,6 +25,7 @@ a{color:var(--link);text-underline-offset:3px}button,select,textarea{font:inheri
 <style>
 #top{background:var(--navy);color:#fff;color-scheme:dark;padding-top:clamp(22px,3vw,40px)}
 #top h1{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1.02}
+#lang{display:flex;justify-content:flex-end;gap:4px;margin:0 0 14px}#lang button{min-height:44px;padding:6px 14px;border:1px solid var(--line);background:none;color:#fff;border-radius:10px;font-size:15px}#lang button[aria-pressed=true]{background:#fff;color:var(--navy);font-weight:600}
 #top .sub{color:var(--pale);margin-top:10px;max-width:62ch}
 .work{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:26px}
 .work label.big,.work legend,.work .lab{font-weight:600;display:block;padding:0;margin-bottom:8px}
@@ -42,23 +43,24 @@ fieldset{border:0;margin:0 0 18px;padding:0}.opts{display:flex;flex-wrap:wrap;ga
 @media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}#text{min-height:210px}}
 </style>
 <header id="top" class="band">
- <h1>Can I paste this into AI?</h1>
- <p class="sub">Find out before you paste. The check runs inside your browser: your text is not sent, saved or logged.</p>
+ <div id="lang" role="group" aria-label="Language / Taal"><button type="button" data-lang="nl" lang="nl">Nederlands</button><button type="button" data-lang="en" lang="en">English</button></div>
+ <h1 data-t="title"></h1>
+ <p class="sub" data-t="sub"></p>
  <div class="work">
   <div>
-   <label class="big" for="text">Your text</label>
-   <textarea id="text" spellcheck="false" autocomplete="off" placeholder="Paste the text you were about to give to ChatGPT, Claude, Copilot or Gemini"></textarea>
-   <div class="tools"><button class="chip solid" id="clear" type="button">Clear and paste mine</button><span class="small" id="exnote">Example text, with invented people.</span></div>
-   <p class="lab" style="margin:20px 0 8px">Or try an example</p>
+   <label class="big" for="text" data-t="text"></label>
+   <textarea id="text" spellcheck="false" autocomplete="off" placeholder="" data-ta="placeholder:ph"></textarea>
+   <div class="tools"><button class="chip solid" id="clear" type="button"></button><span class="small" id="exnote" data-t="example"></span></div>
+   <p class="lab" style="margin:20px 0 8px" data-t="try"></p>
    <div class="tools" id="samples" style="margin-top:0"></div>
   </div>
   <form id="q" onsubmit="return false">
-   <fieldset><legend>Where are you pasting it?</legend><div class="opts" data-q="tool"></div></fieldset>
-   <fieldset><legend>Is this for work or private?</legend><div class="opts" data-q="role"></div></fieldset>
-   <div style="margin-bottom:18px"><label class="lab" for="purpose">What do you want the AI to do?</label><select id="purpose"></select></div>
-   <fieldset><legend>Who is the text about?</legend><div class="opts" data-q="who"></div></fieldset>
-   <fieldset id="minorq"><legend>Is anyone in it under 18?</legend><div class="opts" data-q="minor"></div><p class="small" id="minornote" role="status" hidden style="margin:8px 0 0"></p></fieldset>
-   <fieldset style="margin:0"><legend>Is it confidential?</legend><div class="opts" data-q="conf"></div></fieldset>
+   <fieldset><legend data-t="qTool"></legend><div class="opts" data-q="tool"></div></fieldset>
+   <fieldset><legend data-t="qRole"></legend><div class="opts" data-q="role"></div></fieldset>
+   <div style="margin-bottom:18px"><label class="lab" for="purpose" data-t="qPurpose"></label><select id="purpose"></select></div>
+   <fieldset><legend data-t="qWho"></legend><div class="opts" data-q="who"></div></fieldset>
+   <fieldset id="minorq"><legend data-t="qMinor"></legend><div class="opts" data-q="minor"></div><p class="small" id="minornote" role="status" hidden style="margin:8px 0 0"></p></fieldset>
+   <fieldset style="margin:0"><legend data-t="qConf"></legend><div class="opts" data-q="conf"></div></fieldset>
   </form>
  </div>
 </header>
@@ -78,16 +80,16 @@ fieldset{border:0;margin:0 0 18px;padding:0}.opts{display:flex;flex-wrap:wrap;ga
 .mx td{border-radius:8px;text-align:center;font-weight:700;color:var(--navy);padding:8px 4px;height:52px;width:32%;line-height:1.15}
 .mx td[data-l=clear]{background:var(--clear)}.mx td[data-l=cond]{background:var(--cond)}.mx td[data-l=clean]{background:var(--clean)}.mx td[data-l=stop]{background:var(--stop)}.mx tr.on th{color:#fff;font-weight:700}.mx td.now{box-shadow:inset 0 0 0 3px var(--navy),0 0 0 2px #fff}
 .mx p{font-size:14px;color:var(--pale);margin-top:10px}
-@media(max-width:820px){.vg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.vg{grid-template-columns:minmax(0,1fr)}}@media(max-width:380px){.mx{padding:12px}.mx table{font-size:12px}.mx td{padding:8px 2px}}
 #bar{position:fixed;inset:auto 0 0 0;z-index:5;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px max(16px,4vw) calc(13px + env(safe-area-inset-bottom,0px));color:var(--navy);text-decoration:none;font-weight:700;background:var(--clear);box-shadow:0 -1px 0 #0b143340}
 #bar[data-l=cond]{background:var(--cond)}#bar[data-l=clean]{background:var(--clean)}#bar[data-l=stop]{background:var(--stop)}#bar span{font-weight:500;text-decoration:underline;flex:none}
 </style>
 <section id="verdict" class="band" data-l="idle" aria-live="polite">
  <div class="vg">
   <div><h2 id="vt"></h2><p id="vr"></p><p id="pend" role="status" hidden></p><ul id="vdo"></ul>
-   <div class="acts"><button class="btn" id="copyrep" type="button">Copy report</button><button class="btn alt" id="copyclean" type="button">Copy cleaned-up version</button></div>
+   <div class="acts"><button class="btn" id="copyrep" type="button"></button><button class="btn alt" id="copyclean" type="button"></button></div>
    <p id="vnote" role="status"></p></div>
-  <div class="mx" id="mx"><h3>Same text, other tool</h3><table><thead><tr><td style="background:none;height:auto;padding:0"></td><th scope="col">As it is</th><th scope="col">Cleaned up</th></tr></thead><tbody id="mxb"></tbody></table><p>With your other answers unchanged.</p></div>
+  <div class="mx" id="mx"><h3 data-t="mx"></h3><table><thead><tr><td style="background:none;height:auto;padding:0"></td><th scope="col" data-t="asis"></th><th scope="col" data-t="cleaned"></th></tr></thead><tbody id="mxb"></tbody></table><p data-t="mxnote"></p></div>
  </div>
 </section>
 <a id="bar" href="#verdict" hidden></a>
@@ -118,27 +120,27 @@ ol.steps{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-co
 #limits .src{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--pale);display:grid;gap:8px}
 #lic summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}#lict{max-height:420px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;background:var(--navy2);border-radius:10px;padding:14px;margin:6px 0 0}
 </style>
-<nav class="scroll" aria-label="Report sections"><a href="#why">Why</a><a href="#found">What was found</a><a href="#gdpr">GDPR</a><a href="#aiact">AI Act</a><a href="#after">Already pasted?</a><a href="#limits">Limits</a></nav>
+<nav class="scroll" data-ta="aria-label:navLabel"><a href="#why" data-t="n1"></a><a href="#found" data-t="n2"></a><a href="#gdpr" data-t="n3"></a><a href="#aiact" data-t="n4"></a><a href="#after" data-t="n5"></a><a href="#limits" data-t="n6"></a></nav>
 <main>
- <section id="why" class="band"><h2 id="whyh">Why you get this answer</h2><p class="lead" id="whyl"></p><div id="issues"></div></section>
- <section id="found" class="band"><h2 id="foundh">What was found</h2><p class="lead">Wrong hit? Choose “Not an issue” and the answer updates.</p>
-  <div class="two"><div id="marked" tabindex="0" aria-label="Your text with findings marked"></div><div><div id="flist"></div><button class="lnk" id="restore" type="button" hidden>Bring back ignored findings</button></div></div>
+ <section id="why" class="band"><h2 data-t="why"></h2><p class="lead" id="whyl"></p><div id="issues"></div></section>
+ <section id="found" class="band"><h2 id="foundh"></h2><p class="lead" data-t="wrong"></p>
+  <div class="two"><div id="marked" tabindex="0" data-ta="aria-label:marked"></div><div><div id="flist"></div><button class="lnk" id="restore" type="button" hidden data-t="restore"></button></div></div>
   <div class="readers">
-   <div><h3>Fixed rules</h3><p class="st">Done</p><p>Patterns and checksums for numbers, addresses, passwords and sensitive words in Dutch, French, English and German, plus a list of about 3,400 first names. No AI.</p></div>
-   <div><h3>Rampart and Rampart Edge</h3><p class="st" id="rst">Waiting</p><div class="pbar" id="rbar" hidden><i></i></div><p>Two small models that find names and addresses in free text, on your device. They miss rare names and sometimes take a place or company for a person.</p><button class="btn2" id="rgo" type="button" hidden>Load them (about 30 MB)</button></div>
-   <div><h3>Gemini Nano</h3><p class="st" id="nst">Checking</p><p>Chrome’s built-in model looks for hints the others miss: people you could recognise without a name, and unlabelled secrets. It doesn’t support Dutch, so Dutch paragraphs are skipped.</p><button class="btn2" id="ngo" type="button" hidden>Ask Gemini Nano too</button></div>
+   <div><h3 data-t="r1"></h3><p class="st" data-t="r1s"></p><p data-t="r1t"></p></div>
+   <div><h3 data-t="r2"></h3><p class="st" id="rst"></p><div class="pbar" id="rbar" hidden><i></i></div><p data-t="r2t"></p><button class="btn2" id="rgo" type="button" hidden></button></div>
+   <div><h3>Gemini Nano</h3><p class="st" id="nst"></p><p data-t="r3t"></p><button class="btn2" id="ngo" type="button" hidden></button></div>
   </div></section>
- <section id="gdpr" class="band"><h2>What the GDPR says about this text</h2><p class="lead" id="gdl"></p><div class="qs" id="gq"></div></section>
- <section id="aiact" class="band"><h2>What the EU AI Act says about this use</h2><p class="lead">The AI Act looks at what you use AI for, more than at what you paste. Dates include the changes made by the 2026 Digital Omnibus on AI.</p><div class="qs" id="aq"></div></section>
- <section id="after" class="band"><h2>Already pasted it? Act today</h2>
-  <ol class="steps"><li><h3>Change leaked secrets</h3><p>Reset any password, key or token. Deleting the chat is not enough.</p></li><li><h3>Delete the chat</h3><p>Remove the conversation and switch off training on your chats. Providers may still keep copies for a while.</p></li><li><h3>Tell someone</h3><p>At work, inform your DPO or manager. If personal data leaked, your organisation has 72 hours from becoming aware of it to notify the authority, unless a risk to people is unlikely (<a href="https://gdpr-info.eu/art-33-gdpr/">GDPR Art. 33</a>).</p></li><li><h3>Write down what happened</h3><p>Note what was pasted, where and when. Organisations must document breaches, including small ones.</p></li></ol></section>
- <section id="limits" class="band"><h2>What this check can’t see</h2>
-  <div class="lim"><div><h3>Secrets without a label</h3><p>A takeover plan can look like any other paragraph. Only you know it’s secret.</p></div><div><h3>People you can recognise without a name</h3><p>“The only female surgeon in Ghent” is one person. Patterns miss that.</p></div><div><h3>Your own rules</h3><p>Company policy, contracts and NDAs can be stricter than the law.</p></div><div><h3>Every name</h3><p>Common first names are usually found. Rare names, nicknames and surnames on their own are often missed. In a test on Wikipedia text, it missed between 1 in 4 and 1 in 3 names.</p></div><div><h3>Other alphabets</h3><p>Names written in Cyrillic, Arabic or Chinese script, for example, are usually missed.</p></div><div><h3>Files and images</h3><p>Only the text you paste is checked.</p></div></div>
-  <div class="src"><p id="hostnote" hidden>The host of this website can see your IP address, as with any website. It never receives your text.</p><p>This tool is made for awareness. It gives general information, not legal advice, and “nothing found” does not mean “safe”.</p><p>Legal texts: <a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">GDPR, Regulation (EU) 2016/679</a>, <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">AI Act, Regulation (EU) 2024/1689</a>, amended by <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj">Regulation (EU) 2026/1744</a>. Rules checked on 16 December 2026. In Belgium, questions go to the <a href="https://www.dataprotectionauthority.be/">Data Protection Authority</a>.</p><p>© 2026 Amazing People. <a href="https://github.com/WeAreAllAmazingPeople/can-i-paste-this-into-ai">Source code</a> under MIT, texts under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p><p>Contains <a href="https://github.com/nationaldesignstudio/rampart">Rampart</a>, © 2026 National Design Studio (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, weights unchanged) and <a href="https://github.com/nationaldesignstudio/rampart-edge">Rampart Edge</a> (CC0), both built on Microsoft models (MIT) and Google’s BERT vocabulary (Apache 2.0). Also ONNX Runtime Web, © Microsoft (MIT), first names from <a href="https://github.com/faker-js/faker">Faker</a> (MIT), municipalities from <a href="https://www.npmjs.com/package/belgica">belgica</a> by Pieter-Jan Scheir (CC BY 4.0), word counts from <a href="https://doi.org/10.1016/j.artint.2012.03.006">WikiNER</a> (<a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a>) and Red Hat fonts (OFL 1.1). None of them endorses this tool.</p><details id="lic"><summary>All licences in full</summary><pre id="lict" tabindex="0"></pre></details></div></section>
+ <section id="gdpr" class="band"><h2 data-t="gdpr"></h2><p class="lead" id="gdl"></p><div class="qs" id="gq"></div></section>
+ <section id="aiact" class="band"><h2 data-t="ai"></h2><p class="lead" data-t="ait"></p><div class="qs" id="aq"></div></section>
+ <section id="after" class="band"><h2 data-t="after"></h2>
+  <ol class="steps"><li><h3 data-t="s1"></h3><p data-t="s1t"></p></li><li><h3 data-t="s2"></h3><p data-t="s2t"></p></li><li><h3 data-t="s3"></h3><p data-t="s3t"></p></li><li><h3 data-t="s4"></h3><p data-t="s4t"></p></li></ol></section>
+ <section id="limits" class="band"><h2 data-t="limits"></h2>
+  <div class="lim"><div><h3 data-t="l1"></h3><p data-t="l1t"></p></div><div><h3 data-t="l2"></h3><p data-t="l2t"></p></div><div><h3 data-t="l3"></h3><p data-t="l3t"></p></div><div><h3 data-t="l4"></h3><p data-t="l4t"></p></div><div><h3 data-t="l5"></h3><p data-t="l5t"></p></div><div><h3 data-t="l6"></h3><p data-t="l6t"></p></div></div>
+  <div class="src"><p id="hostnote" hidden data-t="host"></p><p data-t="aware"></p><p data-t="laws"></p><p data-t="own"></p><p data-t="credits"></p><details id="lic"><summary data-t="lic"></summary><pre id="lict" tabindex="0"></pre></details></div></section>
 </main>
-{{assets}}
 <script>
 {{ui}}
 </script>
+{{assets}}
 </body>
 </html>

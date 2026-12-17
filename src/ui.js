@@ -1,47 +1,56 @@
 import {detect,fromNames,fromRampart,fromOriginal,finalize,clean,guessPurpose,childSignal} from './detect.js';
 import * as R from './rules.js';
 import * as Nano from './nano.js';
+import {LANGS,pickLang} from './lang/index.js';
 
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODE=document.documentElement.dataset.mode, MAX=60000;
+const KEPT='lang'; // the only thing this page stores: the language someone picked, never any text
+let saved='';try{saved=localStorage.getItem(KEPT)||''}catch{}
+let T=LANGS[pickLang(location.search,saved,navigator.languages)];
+// answers that go with the examples; the texts are in src/lang/
 const SAMPLES=[
- {n:'Patient note (Dutch)',a:{tool:'free',role:'work',purpose:'general',who:'others',minor:'no',conf:'unsure'},t:`Vat deze nota samen voor de huisarts.
-
-Patiënt Annelies De Smet (geboortedatum 12/03/1984, rijksregisternummer 84.03.12-998.39) werd op 8 december opgenomen met een longontsteking. Ze neemt medicatie voor diabetes type 2 en woont alleen in de Kerkstraat 14, 9000 Gent.
-
-Contact: haar broer Tom Wouters, 0470 12 34 56.`},
- {n:'Job applicant',a:{tool:'unknown',role:'work',purpose:'hr',who:'others',minor:'no',conf:'no'},t:`Score this candidate from 1 to 10 for our sales role and tell me if we should invite her.
-
-Sarah Mertens, 34, lives in Leuven. Five years in sales at a bank, then a gap of 14 months because of burn-out. Speaks Dutch, French and English. sarah.mertens@example.com`},
- {n:'Config file',a:{tool:'work',role:'work',purpose:'code',who:'none',conf:'no'},t:`Why does this connection time out?
-
-DB_HOST=db.internal.example.com
-DB_PASSWORD=Zomer2026!
-DATABASE_URL=postgres://admin:Zomer2026!@db.internal.example.com/prod
-AWS_KEY=AKIAIOSFODNN7EXAMPLE`},
- {n:'Strategy memo (Dutch)',a:{tool:'free',role:'work',purpose:'general',who:'none',conf:'yes'},t:`Maak van deze tekst drie slides voor het directiecomité.
-
-Strikt vertrouwelijk. In het tweede kwartaal van 2027 ronden we de overname af van onze grootste concurrent in de Benelux. Tot dan houden we onze prijzen gelijk, daarna verhogen we ze met 8%.`},
- {n:'Trouble with the boss (Dutch)',a:{tool:'free',role:'priv',purpose:'general',who:'others',minor:'no',conf:'no'},t:`Mijn baas Koen negeert al weken mijn mails en neemt beslissingen zonder mij. Hoe pak ik dat gesprek het best aan zonder dat het ontploft?`},
- {n:'Pupil at school (Dutch)',a:{tool:'free',role:'work',purpose:'general',who:'others',conf:'no'},t:`Schrijf een vriendelijk bericht aan de ouders van Noor Claes (9) uit 3B.
-
-Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk niet. We willen graag samen een gesprek plannen.`},
- {n:'Harmless question',a:{tool:'free',role:'priv',purpose:'general',who:'none',conf:'no'},t:`Explain how photosynthesis works to a ten-year-old, in five sentences and with one fun comparison.`}];
+ {tool:'free',role:'work',purpose:'general',who:'others',minor:'no',conf:'unsure'},
+ {tool:'unknown',role:'work',purpose:'hr',who:'others',minor:'no',conf:'no'},
+ {tool:'work',role:'work',purpose:'code',who:'none',conf:'no'},
+ {tool:'free',role:'work',purpose:'general',who:'none',conf:'yes'},
+ {tool:'free',role:'priv',purpose:'general',who:'others',minor:'no',conf:'no'},
+ {tool:'free',role:'work',purpose:'general',who:'others',conf:'no'},
+ {tool:'free',role:'priv',purpose:'general',who:'none',conf:'no'}];
 
 // minor: what the person answered, or undefined: then the text decides, and the form shows it
-let A={...SAMPLES[0].a}, isSample=true, ignored=new Set(), worker=null, ramStep=0, ramState='idle', ramSpans=[], nanoSpans=[], nanoNote='', run=0, last=null;
+let A={...SAMPLES[0]}, isSample=true, sampleNo=0, ignored=new Set(), worker=null, ramStep=0, ramState='idle', ramSpans=[], nanoSpans=[], nanoNote=null, run=0, last=null;
+// status lines are kept as [name, ...values], so they can be shown again in the other language
+const say=(v,a)=>typeof v==='function'?v(...a.map(x=>x>=1000?x.toLocaleString(T.locale):x)):v;
+let rst=['waiting'], nst=['checking'], rgo='rgo', ngo='ngo';
+const setR=(...c)=>{rst=c;$('rst').textContent=say(T.ui.rst[c[0]],c.slice(1))};
+const setN=(...c)=>{nst=c;$('nst').textContent=say(T.ui.nst[c[0]],c.slice(1))};
+const setBtn=()=>{$('rgo').textContent=T.ui[rgo];$('ngo').textContent=T.ui[ngo];$('copyrep').textContent=T.ui.copyrep;$('copyclean').textContent=T.ui.copyclean;$('clear').textContent=T.ui.clearBtn(isSample)};
+const label=f=>T.labels[f.label]||f.label;
 const key=f=>f.type+'|'+f.value.toLowerCase();
 
 // ---------- form
 const radios=(q,o)=>{document.querySelector(`[data-q=${q}]`).innerHTML=Object.entries(o).map(([k,v])=>`<label><input type="radio" name="${q}" id="${q}-${k}" value="${k}"><span>${v}</span></label>`).join('')};
-radios('tool',R.TOOLS);radios('role',R.ROLES);radios('who',R.WHO);radios('minor',R.MINOR);radios('conf',R.CONF);
-$('purpose').innerHTML=R.PGROUPS.map(([g,ks])=>`<optgroup label="${g}">${ks.map(k=>`<option value="${k}">${R.PURPOSES[k]}</option>`).join('')}</optgroup>`).join('');
-$('samples').innerHTML=SAMPLES.map((s,i)=>`<button type="button" class="chip" data-s="${i}">${s.n}</button>`).join('');
+// every text on the page, in the current language
+function words(){
+  document.documentElement.lang=T.code;document.title=T.page.title;
+  for(const e of document.querySelectorAll('[data-t]'))e.innerHTML=T.page[e.dataset.t];
+  for(const e of document.querySelectorAll('[data-ta]')){const [a,k]=e.dataset.ta.split(':');e.setAttribute(a,T.page[k])}
+  for(const b of document.querySelectorAll('[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===T.code));
+  radios('tool',T.tools);radios('role',T.roles);radios('who',T.who);radios('minor',T.minor);radios('conf',T.conf);
+  $('purpose').innerHTML=R.PURPOSE_GROUPS.map((ks,i)=>`<optgroup label="${T.pgroups[i]}">${ks.map(k=>`<option value="${k}">${T.purposes[k]}</option>`).join('')}</optgroup>`).join('');
+  $('samples').innerHTML=T.samples.map((x,i)=>`<button type="button" class="chip" data-s="${i}">${x.n}</button>`).join('');
+  setR(...rst);setN(...nst);setBtn();showAnswers();
+}
+$('lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b||b.dataset.lang===T.code)return;T=LANGS[b.dataset.lang];
+  try{localStorage.setItem(KEPT,T.code)}catch{}
+  try{const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.set('lang',T.code);history.replaceState(null,'',u)}}catch{}
+  words();const t=T.samples[sampleNo].t;if(isSample&&$('text').value!==t){$('text').value=t;changed(0)}else{render();pending()}});
 const showAnswers=()=>{for(const k of ['tool','role','who','conf'])$(`${k}-${A[k]}`).checked=true;$('purpose').value=A.purpose};
 $('q').addEventListener('change',e=>{A[e.target.name||'purpose']=e.target.value;render()});
-$('samples').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const s=SAMPLES[b.dataset.s];A={...s.a};isSample=true;$('text').value=s.t;showAnswers();changed(0)});
+$('samples').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;sampleNo=+b.dataset.s;A={...SAMPLES[sampleNo]};isSample=true;$('text').value=T.samples[sampleNo].t;showAnswers();changed(0)});
 $('clear').addEventListener('click',()=>{$('text').value='';isSample=false;A={...A,purpose:'general',who:'unsure',conf:'unsure',minor:undefined};showAnswers();changed(0);$('text').focus()});
-let timer;function changed(ms=350){clearTimeout(timer);ignored=new Set();ramSpans=[];nanoSpans=[];nanoNote='';run++;$('exnote').hidden=!isSample;$('clear').textContent=isSample?'Clear and paste mine':'Clear';timer=setTimeout(()=>{render();readRampart();nanoUI()},ms)}
+let timer;function changed(ms=350){clearTimeout(timer);ignored=new Set();ramSpans=[];nanoSpans=[];nanoNote=null;run++;$('exnote').hidden=!isSample;$('clear').textContent=T.ui.clearBtn(isSample);timer=setTimeout(()=>{render();readRampart();nanoUI()},ms)}
 $('text').addEventListener('input',()=>{if(isSample){isSample=false;A.minor=undefined}changed()});
 $('text').addEventListener('paste',()=>{if(isSample){$('text').select();A={...A,purpose:'general',who:'unsure',conf:'unsure',minor:undefined};showAnswers()}});
 
@@ -50,62 +59,61 @@ function state(){
   const text=$('text').value, all=finalize(text,[...detect(text),...fromNames(text),...ramSpans,...nanoSpans]), F=all.filter(f=>!ignored.has(key(f)));
   const guess=guessPurpose(text), hint=childSignal(F), asks=R.asksMinor(A), ctx={...A,guess,minor:asks?A.minor||(hint?'yes':'unsure'):'no',minorAuto:!A.minor,childHint:!!hint};
   const cleaned=F.filter(f=>!f.ph);
-  const matrix=Object.keys(R.TOOLS).map(t=>[t,R.evaluate({...ctx,tool:t},F).level,R.evaluate({...ctx,tool:t},cleaned).level]);
-  return {text,all,F,ctx,hint,asks,res:R.evaluate(ctx,F),after:R.evaluate(ctx,cleaned),matrix,cleanText:clean(text,F),n:new Set(F.filter(f=>f.ph).map(f=>f.ph+f.value.toLowerCase())).size};
+  const ev=(c,f)=>R.evaluate(c,f,{t:T}),matrix=Object.keys(T.tools).map(t=>[t,ev({...ctx,tool:t},F).level,ev({...ctx,tool:t},cleaned).level]);
+  return {text,all,F,ctx,hint,asks,res:ev(ctx,F),after:ev(ctx,cleaned),matrix,cleanText:clean(text,F,T.placeholders),n:new Set(F.filter(f=>f.ph).map(f=>f.ph+f.value.toLowerCase())).size};
 }
 const tick='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M3 10h12M10 4.5 15.5 10 10 15.5"/></svg>';
 function render(){
-  const s=last=state(), {res,F}=s, empty=!s.text.trim(), L=R.LEVELS[res.level], V=$('verdict');
+  const s=last=state(), {res,F}=s, empty=!s.text.trim(), L=T.levels[res.level], U=T.ui, V=$('verdict');
   // follow-up question about minors
   $('minorq').hidden=!s.asks;$(`minor-${s.asks?s.ctx.minor:'unsure'}`).checked=true;
-  const auto=s.asks&&!A.minor&&s.hint;$('minornote').hidden=!auto;$('minornote').textContent=auto?(s.hint.cat==='minor'?`Filled in because the text says “${s.hint.value}”. Change it if that’s wrong.`:'Filled in because of a date of birth in the text. Change it if that’s wrong.'):'';
-  V.dataset.l=$('bar').dataset.l=empty?'idle':L.k;
+  const auto=s.asks&&!A.minor&&s.hint;$('minornote').hidden=!auto;$('minornote').textContent=auto?(s.hint.cat==='minor'?U.autoWord(s.hint.value):U.autoDob):'';
+  V.dataset.l=$('bar').dataset.l=empty?'idle':R.LEVELS[res.level];
   for(const id of ['why','found','gdpr','aiact','mx','copyrep'])$(id).hidden=empty;document.querySelector('nav').hidden=empty;
-  if(empty){$('vt').textContent='Paste a text to get an answer';$('vr').textContent='Nothing leaves this page.';$('vdo').innerHTML='';$('copyclean').hidden=true;$('vnote').textContent='';$('bar').hidden=true;return}
-  $('vt').textContent=L.name;$('bar').innerHTML=`${L.name}<span>See why</span>`;
+  if(empty){$('vt').textContent=U.idle;$('vr').textContent=U.idleSub;$('vdo').innerHTML='';$('copyclean').hidden=true;$('vnote').textContent='';$('bar').hidden=true;return}
+  $('vt').textContent=L.name;$('bar').innerHTML=`${L.name}<span>${U.see}</span>`;
   const top=res.issues.filter(i=>i.level===res.level&&i.level>0), more=res.issues.filter(i=>i.level>0).length-1;
-  $('vr').textContent=top.length?`${top[0].title}. ${more>0?`There ${more===1?'is one more point':`are ${more} more points`} to look at.`:''}`:`No personal data, secrets or risky use spotted${A.conf==='no'?'':', and you decide whether it’s confidential'}. That doesn’t prove it’s safe, so give it a quick read yourself.`;
+  $('vr').textContent=top.length?`${top[0].title}. ${more>0?U.more(more):''}`:U.clear(A.conf==='no');
   const acts=[...new Set(res.issues.filter(i=>i.level>0).map(i=>i.act))].slice(0,3);
   $('vdo').innerHTML=acts.map(a=>`<li>${tick}<span>${esc(a)}</span></li>`).join('');
   $('copyclean').hidden=!s.n||res.level===3;
-  $('vnote').textContent=!s.n?'':res.level===3?'A cleaned-up copy would not change this answer.':s.after.level<res.level?`After cleanup the answer becomes: ${R.LEVELS[s.after.level].name.toLowerCase()}. The copy replaces ${s.n} detail${s.n>1?'s':''} with placeholders. Read it through before you paste it.`:`The cleaned-up copy replaces ${s.n} detail${s.n>1?'s':''} with placeholders. Read it through before you paste it.`;
-  $('mxb').innerHTML=s.matrix.map(([t,a,b])=>`<tr class="${t===A.tool?'on':''}"><th scope="row">${R.TOOLSHORT[t]}</th>${[a,b].map((x,i)=>`<td data-l="${R.LEVELS[x].k}" class="${t===A.tool&&!i?'now':''}">${R.LEVELS[x].short}</td>`).join('')}</tr>`).join('');
+  $('vnote').textContent=!s.n?'':res.level===3?U.noteStop:U.note(s.n,s.after.level<res.level?T.levels[s.after.level].name:'');
+  $('mxb').innerHTML=s.matrix.map(([t,a,b])=>`<tr class="${t===A.tool?'on':''}"><th scope="row">${T.toolShort[t]}</th>${[a,b].map((x,i)=>`<td data-l="${R.LEVELS[x]}" class="${t===A.tool&&!i?'now':''}">${T.levels[x].short}</td>`).join('')}</tr>`).join('');
   // why
-  $('whyl').textContent=res.issues.length?'The strictest point decides the answer.':'No rule was triggered by the text or by your answers.';
-  $('issues').innerHTML=res.issues.map(i=>`<article class="issue"><span class="tag" data-l="${R.LEVELS[i.level].k}">${i.level?R.LEVELS[i.level].short:'Good to know'}</span><div><h3>${esc(i.title)}</h3><p>${esc(i.why)}</p><div class="law">${i.law.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${l.t}</a>`).join('')}</div></div><div class="do"><p><strong>What to do</strong>${esc(i.act)}</p></div></article>`).join('');
+  $('whyl').textContent=res.issues.length?U.strict:U.noRule;
+  $('issues').innerHTML=res.issues.map(i=>`<article class="issue"><span class="tag" data-l="${R.LEVELS[i.level]}">${i.level?T.levels[i.level].short:U.good}</span><div><h3>${esc(i.title)}</h3><p>${esc(i.why)}</p><div class="law">${i.law.map(l=>`<a href="${l.u}" target="_blank" rel="noopener">${l.t}</a>`).join('')}</div></div><div class="do"><p><strong>${U.todo}</strong>${esc(i.act)}</p></div></article>`).join('');
   // found
   const uniq=[...new Map(F.map(f=>[key(f),f])).values()];
-  $('foundh').textContent=uniq.length?`${uniq.length} thing${uniq.length>1?'s':''} stood out in your text`:'Nothing stood out in your text';
-  let h='',p=0;for(const f of F){h+=esc(s.text.slice(p,f.start))+`<mark data-c="${f.cat}" title="${esc(f.label)}">${esc(s.text.slice(f.start,f.end))}</mark>`;p=f.end}$('marked').innerHTML=h+esc(s.text.slice(p));
-  const src={rules:'fixed rules',names:'the list of first names',edge:'Rampart Edge',rampart:'Rampart',nano:'Gemini Nano'};
-  $('flist').innerHTML=uniq.map(f=>`<div class="f"><div><div class="v"><mark data-c="${f.cat}">${esc(f.value.length>70?f.value.slice(0,67)+'…':f.value)}</mark></div><div class="m">${esc(f.label)}${f.note?`: ${esc(f.note)}`:''}, seen by ${src[f.source]}</div></div><button class="lnk" type="button" data-k="${esc(key(f))}">Not an issue</button></div>`).join('')||'<p>No findings. The sections below still show which rules matter for your use.</p>';
+  $('foundh').textContent=U.found(uniq.length);
+  let h='',p=0;for(const f of F){h+=esc(s.text.slice(p,f.start))+`<mark data-c="${f.cat}" title="${esc(label(f))}">${esc(s.text.slice(f.start,f.end))}</mark>`;p=f.end}$('marked').innerHTML=h+esc(s.text.slice(p));
+  $('flist').innerHTML=uniq.map(f=>`<div class="f"><div><div class="v"><mark data-c="${f.cat}">${esc(f.value.length>70?f.value.slice(0,67)+'…':f.value)}</mark></div><div class="m">${esc(label(f))}${f.note?`: ${esc(f.note)}`:''}, ${U.seenBy} ${U.src[f.source]}</div></div><button class="lnk" type="button" data-k="${esc(key(f))}">${U.notIssue}</button></div>`).join('')||`<p>${U.noFind}</p>`;
   $('restore').hidden=!ignored.size;
   // law
   const n=res.gdpr.filter(g=>g.st===2).length;
-  $('gdl').textContent=res.flags.priv?'For private use most of this doesn’t bind you. It does show what a company would have to consider.':n?`${n} of these ${res.gdpr.length} questions clearly matter${n===1?'s':''} for your text.`:'Nothing here clearly applies to this text.';
-  const ST=['Not here','Check this','Applies'],row=g=>`<div class="q"><span class="s" data-s="${g.st}">${ST[g.st]}</span><div><h3>${esc(g.q)}</h3><p class="r"><a href="${g.ref.u}" target="_blank" rel="noopener">${g.ref.t}</a></p></div><div><p>${esc(g.a)}</p>${g.when?`<p class="w">${g.when}</p>`:''}</div></div>`;
+  $('gdl').textContent=res.flags.priv?U.gdPriv:n?U.gdN(n,res.gdpr.length):U.gd0;
+  const row=g=>`<div class="q"><span class="s" data-s="${g.st}">${U.status[g.st]}</span><div><h3>${esc(g.q)}</h3><p class="r"><a href="${g.ref.u}" target="_blank" rel="noopener">${g.ref.t}</a></p></div><div><p>${esc(g.a)}</p>${g.when?`<p class="w">${g.when}</p>`:''}</div></div>`;
   $('gq').innerHTML=res.gdpr.map(row).join('');$('aq').innerHTML=res.ai.map(row).join('');
 }
 $('flist').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){ignored.add(b.dataset.k);render()}});
 $('restore').addEventListener('click',()=>{ignored.clear();render()});
 
 // ---------- copy
-async function copy(btn,t,ok){const o=btn.dataset.t||(btn.dataset.t=btn.textContent);
+async function copy(btn,t,ok){
   try{await navigator.clipboard.writeText(t);btn.textContent=ok}
-  catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let k=false;try{k=document.execCommand('copy')}catch{}a.remove();btn.textContent=k?ok:'Copy was blocked'}
-  setTimeout(()=>btn.textContent=o,2200)}
-$('copyclean').addEventListener('click',e=>copy(e.currentTarget,last.cleanText,'Copied, now read it through'));
-$('copyrep').addEventListener('click',e=>copy(e.currentTarget,report(),'Report copied'));
+  catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let k=false;try{k=document.execCommand('copy')}catch{}a.remove();btn.textContent=k?ok:T.ui.copyFail}
+  setTimeout(()=>btn.textContent=T.ui[btn.id],2200)}
+$('copyclean').addEventListener('click',e=>copy(e.currentTarget,last.cleanText,T.ui.copiedClean));
+$('copyrep').addEventListener('click',e=>copy(e.currentTarget,report(),T.ui.copiedRep));
 function report(){ // never contains the pasted text or the values found
-  const {res,F,after,matrix}=last,N=x=>R.LEVELS[x].name,ST=['Not here','Check','Applies'],c={};F.forEach(f=>c[f.label]=(c[f.label]||0)+1);
-  return [`CAN I PASTE THIS INTO AI?`,`Answer: ${N(res.level)}`,`Date: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}`,...($('pend').hidden?[]:[`Note: ${$('pend').textContent}`]),'',
-   'YOUR ANSWERS',`Tool: ${R.TOOLS[A.tool]}`,`Context: ${R.ROLES[A.role]}`,`Purpose: ${R.PURPOSES[A.purpose]}`,`About: ${R.WHO[A.who]}`,...(last.asks?[`Anyone under 18: ${R.MINOR[last.ctx.minor]}${last.ctx.minorAuto&&last.hint?' (suggested by the text)':''}`]:[]),`Confidential: ${R.CONF[A.conf]}`,'',
-   'FOUND (values left out on purpose)',...(Object.keys(c).length?Object.entries(c).map(([k,v])=>`- ${k}: ${v}`):['- Nothing']),'',
-   'WHY',...(res.issues.length?res.issues.flatMap(i=>[`- [${i.level?R.LEVELS[i.level].short:'Good to know'}] ${i.title}`,`  ${i.why}`,`  Do: ${i.act}`,`  See: ${i.law.map(l=>l.t).join('; ')}`]):['- No rule was triggered']),'',
-   'SAME TEXT, OTHER TOOL (as it is / cleaned up)',...matrix.map(([t,a,b])=>`- ${R.TOOLSHORT[t]}: ${R.LEVELS[a].short} / ${R.LEVELS[b].short}`),'',
-   'GDPR',...res.gdpr.filter(g=>g.st).map(g=>`- [${ST[g.st]}] ${g.ref.t}. ${g.q} ${g.a}`),'',
-   'EU AI ACT',...res.ai.filter(g=>g.st).map(g=>`- [${ST[g.st]}] ${g.ref.t}. ${g.q} ${g.a} (${g.when})`),'',
-   'General information for awareness, not legal advice. “Nothing found” does not mean “safe”.'].join('\n')}
+  const {res,F,matrix}=last,W=T.report,N=T.levels,ST=T.ui.status,c={};F.forEach(f=>c[label(f)]=(c[label(f)]||0)+1);
+  return [W.title,`${W.answer}: ${N[res.level].name}`,`${W.date}: ${new Date().toLocaleDateString(T.locale,{day:'numeric',month:'long',year:'numeric'})}`,...($('pend').hidden?[]:[`${W.note}: ${$('pend').textContent}`]),'',
+   W.answers,`${W.tool}: ${T.tools[A.tool]}`,`${W.role}: ${T.roles[A.role]}`,`${W.purpose}: ${T.purposes[A.purpose]}`,`${W.who}: ${T.who[A.who]}`,...(last.asks?[`${W.minor}: ${T.minor[last.ctx.minor]}${last.ctx.minorAuto&&last.hint?` (${W.auto})`:''}`]:[]),`${W.conf}: ${T.conf[A.conf]}`,'',
+   W.found,...(Object.keys(c).length?Object.entries(c).map(([k,v])=>`- ${k}: ${v}`):[`- ${W.nothing}`]),'',
+   W.why,...(res.issues.length?res.issues.flatMap(i=>[`- [${i.level?N[i.level].short:T.ui.good}] ${i.title}`,`  ${i.why}`,`  ${W.act}: ${i.act}`,`  ${W.see}: ${i.law.map(l=>l.t).join('; ')}`]):[`- ${W.norule}`]),'',
+   W.matrix,...matrix.map(([t,a,b])=>`- ${T.toolShort[t]}: ${N[a].short} / ${N[b].short}`),'',
+   W.gdpr,...res.gdpr.filter(g=>g.st).map(g=>`- [${ST[g.st]}] ${g.ref.t}. ${g.q} ${g.a}`),'',
+   W.ai,...res.ai.filter(g=>g.st).map(g=>`- [${ST[g.st]}] ${g.ref.t}. ${g.q} ${g.a} (${g.when})`),'',
+   W.end].join('\n')}
 
 // ---------- Rampart and Rampart Edge (local models)
 // base64 -> bytes in pieces, so a phone never holds one huge decoded string
@@ -117,7 +125,7 @@ const TOTAL=SZ.wasm+SZ.edgeB64+SZ.vocab+SZ.origB64+SZ.vocab2;
 let got=0;
 async function get(u,n){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);const b=new Uint8Array(n);let o=0;const rd=r.body.getReader();
   for(;;){const{done,value}=await rd.read();if(done)break;if(o+value.length>n)throw new Error('size '+u);b.set(value,o);o+=value.length;got+=value.length;
-    $('rbar').hidden=false;$('rbar').firstElementChild.style.width=Math.min(100,got/TOTAL*100)+'%';$('rst').textContent=`${ramStep?'Reading names, still loading the second model':'Loading'}, ${Math.round(got/1e6)} of ${Math.round(TOTAL/1e6)} MB`}
+    $('rbar').hidden=false;$('rbar').firstElementChild.style.width=Math.min(100,got/TOTAL*100)+'%';setR(ramStep?'load2':'load',Math.round(got/1e6),Math.round(TOTAL/1e6))}
   if(o!==n)throw new Error('size '+u);return b}
 function startWorker(){
   worker=MODE==='offline'?new Worker(URL.createObjectURL(new Blob([atob($('a-worker').textContent.trim())],{type:'text/javascript'}))):new Worker('model/rampart.js');
@@ -130,63 +138,65 @@ async function loadRampart(){
   if(ramState==='loading'||ramState==='ready')return;ramState='loading';got=0;$('rgo').hidden=true;pending();
   const off=MODE==='offline',tick=()=>new Promise(r=>setTimeout(r,40));
   try{
-    if(off){$('rst').textContent='Starting';await tick()}
+    if(off){setR('starting');await tick()}
     if(!ramStep){
       worker?.terminate();startWorker();
       const f=off?{wasm:tag('a-wasm',SZ.wasm),vocab:tag('a-vocab',SZ.vocab),onnx:tag('a-onnx',SZ.edge)}
         :await Promise.all([get('model/ort.wasm',SZ.wasm),get('model/vocab.txt',SZ.vocab),get('model/rampart-edge.txt',SZ.edgeB64)]).then(([wasm,vocab,t])=>({wasm,vocab,onnx:dec(t,SZ.edge)}));
       await boot({op:'edge',...f});ramStep=1;readRampart();
     }
-    if(off){$('rst').textContent='Reading names, starting the second model';await tick()}
+    if(off){setR('second');await tick()}
     const f2=off?{vocab:tag('a-vocab2',SZ.vocab2),onnx:tag('a-onnx2',SZ.orig)}
       :await Promise.all([get('model/rampart-original-vocab.txt',SZ.vocab2),get('model/rampart-original.txt',SZ.origB64)]).then(([vocab,t])=>({vocab,onnx:dec(t,SZ.orig)}));
     await boot({op:'original',...f2});ramStep=2;ramState='ready';$('rbar').hidden=true;readRampart();
-  }catch(e){console.warn('Rampart did not load:',e);ramState='failed';$('rbar').hidden=true;$('rst').textContent=ramStep?'Only the small model loaded, so many names will be missed.':'Could not load. The rules still work, but most names will be missed.';$('rgo').textContent='Try again';$('rgo').hidden=MODE==='offline';pending()}
+  }catch(e){console.warn('Rampart did not load:',e);ramState='failed';$('rbar').hidden=true;setR(ramStep?'small':'fail');rgo='again';setBtn();$('rgo').hidden=MODE==='offline';pending()}
 }
 let slow=false,slowT;
-function pending(){const t=$('text').value.trim(),w=!t?'':ramState==='ready'?(slow?'Still reading the text for names, so this answer may change.':''):ramState==='loading'?'The name finder is still loading, so names may be missing from this answer.':'The name finder isn’t loaded, so names may be missing from this answer.';$('pend').textContent=w;$('pend').hidden=!w}
+function pending(){const t=$('text').value.trim(),w=!t?'':ramState==='ready'?(slow?T.ui.pend.slow:''):ramState==='loading'?T.ui.pend.loading:T.ui.pend.off;$('pend').textContent=w;$('pend').hidden=!w}
 $('rgo').addEventListener('click',()=>loadRampart());
 let edgeSpans=[];
 function readRampart(){
   clearTimeout(slowT);slow=false;pending();if(!ramStep)return;const t=$('text').value;
-  if(!t.trim()){if(ramState==='ready')$('rst').textContent='Ready';return}
-  if(ramState==='ready')$('rst').textContent='Reading';
+  if(!t.trim()){if(ramState==='ready')setR('ready');return}
+  if(ramState==='ready')setR('reading');
   slowT=setTimeout(()=>{slow=true;pending()},700);worker.postMessage({op:'read',run,text:t.slice(0,MAX)});
 }
 function onRead(m){ // only messages about the current text get here
-  const t=$('text').value,full=ramState==='ready',stop=s=>{clearTimeout(slowT);slow=false;pending();if(full)$('rst').textContent=s};
+  const t=$('text').value,full=ramState==='ready',stop=(...c)=>{clearTimeout(slowT);slow=false;pending();if(full)setR(...c)};
   if(m.part==='edge'){edgeSpans=fromRampart(t,m.spans);ramSpans=[...edgeSpans,...ramSpans.filter(f=>f.source==='rampart')];render()}
   else if(m.part==='original'){ramSpans=[...edgeSpans,...fromOriginal(t.slice(0,MAX),m.tokens)];render()}
-  else if(m.progress){if(full&&slow)$('rst').textContent=`Reading, ${Math.round(m.progress*100)}%`}
-  else if(m.done)stop(t.length>MAX?`Done, first ${MAX.toLocaleString('en')} characters only`:'Done');
-  else if(m.error){console.warn(m.error);stop('Could not read this text')}
+  else if(m.progress){if(full&&slow)setR('pct',Math.round(m.progress*100))}
+  else if(m.done)t.length>MAX?stop('part',MAX):stop('done');
+  else if(m.error){console.warn(m.error);stop('error')}
 }
 
 // ---------- Gemini Nano (optional)
 let nBusy=false;
 async function nanoUI(){
-  if(nBusy)return;const b=$('ngo'),st=$('nst'),t=$('text').value,me=run,a=await Nano.status();if(me!==run)return;
-  b.hidden=true;b.disabled=false;b.textContent='Ask Gemini Nano too';
-  if(a==='missing'||a==='unavailable'){st.textContent=window.self===window.top?'Not available. It needs Chrome 148 or later on a capable computer.':'Not available inside another page. Open this page on its own, in Chrome on a computer.';return}
-  if(nanoNote){st.textContent=nanoNote;return}
+  if(nBusy)return;const b=$('ngo'),t=$('text').value,me=run,a=await Nano.status();if(me!==run)return;
+  b.hidden=true;b.disabled=false;ngo='ngo';b.textContent=T.ui.ngo;
+  if(a==='missing'||a==='unavailable'){setN(window.self===window.top?'none':'framed');return}
+  if(nanoNote){setN(...nanoNote);return}
   const {ok,skipped}=Nano.parts(t);
-  if(!ok.length){st.textContent=skipped.some(x=>x.l==='nl')?'Skipped: this text is in Dutch':'Skipped: too short, or a language it doesn’t support';return}
-  st.textContent=a==='available'?(skipped.length?'Ready for the paragraphs that aren’t in Dutch':'Ready'):'Chrome has to download the model first. That takes several GB and 22 GB of free space.';
-  if(a!=='available')b.textContent='Download and ask';b.hidden=false;
+  if(!ok.length){setN(skipped.some(x=>x.l==='nl')?'dutch':'other');return}
+  setN(a==='available'?(skipped.length?'partly':'ready'):'get');
+  if(a!=='available')b.textContent=T.ui[ngo='ngoGet'];b.hidden=false;
 }
-$('ngo').addEventListener('click',async()=>{const me=run,t=$('text').value;nBusy=true;$('ngo').disabled=true;$('nst').textContent='Reading';
-  try{const r=await Nano.read(t,p=>{if(p<1)$('nst').textContent=`Downloading, ${Math.round(p*100)}%`;else $('nst').textContent='Reading'});
-    if(me===run){nanoSpans=r.spans;nanoNote=`Done, ${r.spans.length||'no'} suggestion${r.spans.length===1?'':'s'}${r.skipped?`, ${r.skipped} paragraph${r.skipped>1?'s':''} skipped`:''}`;render()}}
-  catch(e){console.warn(e);nanoNote='Gemini Nano could not read this text'}
+$('ngo').addEventListener('click',async()=>{const me=run,t=$('text').value;nBusy=true;$('ngo').disabled=true;setN('reading');
+  try{const r=await Nano.read(t,p=>{if(p<1)setN('pct',Math.round(p*100));else setN('reading')});
+    if(me===run){nanoSpans=r.spans;nanoNote=['done',r.spans.length,r.skipped];render()}}
+  catch(e){console.warn(e);nanoNote=['error']}
   nBusy=false;nanoUI()});
 
 // ---------- licences
 $('hostnote').hidden=MODE==='offline';
-$('lic').addEventListener('toggle',async()=>{const p=$('lict');if(!$('lic').open||p.textContent)return;p.textContent='Loading';
+$('lic').addEventListener('toggle',async()=>{const p=$('lict');if(!$('lic').open||p.textContent)return;p.textContent=T.ui.loading;
   try{if(MODE==='offline'){const t=$('a-lic').textContent.trim();p.textContent=new TextDecoder().decode(Uint8Array.from(atob(t),c=>c.charCodeAt(0)))}else{const r=await fetch('licenses.txt');if(!r.ok)throw 0;p.textContent=await r.text()}}
-  catch{p.textContent='Could not load. The same texts are in the licenses folder of the source code.'}});
+  catch{p.textContent=T.ui.licFail}});
 
 // ---------- start
 const eye=new IntersectionObserver(e=>{const r=e[0];$('bar').hidden=r.isIntersecting||r.boundingClientRect.top<0||!$('text').value.trim()},{threshold:.15});
-$('text').value=SAMPLES[0].t;showAnswers();render();nanoUI();eye.observe($('verdict'));
-if(navigator.connection?.saveData&&MODE==='web'){$('rst').textContent='Not loaded, because data saver is on';$('rgo').hidden=false;pending()}else setTimeout(loadRampart,300);
+words();$('text').value=T.samples[0].t;render();nanoUI();eye.observe($('verdict'));
+// the offline file holds its models below this script, so wait until the browser has read them
+const parsed=f=>document.readyState==='loading'?addEventListener('DOMContentLoaded',f):f();
+if(navigator.connection?.saveData&&MODE==='web'){setR('saver');$('rgo').hidden=false;pending()}else parsed(()=>setTimeout(loadRampart,300));

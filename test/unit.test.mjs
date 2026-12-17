@@ -1,11 +1,12 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {detect,fromRampart,fromOriginal,fromNames,plausible,childSignal,finalize,clean,lang,guessPurpose} from '../src/detect.js';
-import {evaluate,TOOLS,ROLES,PURPOSES,WHO,CONF,MINOR} from '../src/rules.js';
+import {evaluate,PURPOSE_GROUPS,LEVELS} from '../src/rules.js';import EN from '../src/lang/en.js';import NL from '../src/lang/nl.js';import {pickLang} from '../src/lang/index.js';import fs from 'node:fs';
 import {parts} from '../src/nano.js';
 const has=(t,type,v)=>assert.ok(detect(t).some(f=>f.type===type&&f.value===v),`${type} "${v}" not found in: ${JSON.stringify(detect(t).map(f=>[f.type,f.value]))}`);
 const none=(t,...types)=>assert.deepEqual(detect(t).filter(f=>types.length?types.includes(f.type):true).map(f=>f.value),[]);
 const base={tool:'free',role:'work',purpose:'general',who:'others',conf:'no'};
-const ev=(t,c={},now)=>evaluate({...base,guess:guessPurpose(t),...c},detect(t),now);
+const {tools:TOOLS,roles:ROLES,purposes:PURPOSES,who:WHO,conf:CONF,minor:MINOR}=EN;
+const ev=(t,c={},now,T=EN)=>evaluate({...base,guess:guessPurpose(t),...c},detect(t),{now,t:T});
 
 test('finds structured identifiers',()=>{
   has('nummer 85.07.30-033.28','benat','85.07.30-033.28');has('IBAN BE68 5390 0754 7034,','iban','BE68 5390 0754 7034');has('kaart 4111 1111 1111 1111.','card','4111 1111 1111 1111');
@@ -76,3 +77,22 @@ test('under 18: only counts when other people can be in the text, and the own an
   assert.ok(!evaluate({...base,who:'me',minor:'yes'},F).issues.some(i=>i.key==='minor'));assert.equal(evaluate({...base,minor:'no',childHint:true},F).issues.find(i=>i.key==='minor').level,0);
   assert.equal(evaluate({...base,who:'unsure',minor:'yes',minorAuto:true},F).level,0);assert.equal(evaluate({...base,who:'unsure',minor:'yes'},F).level,1)});
 test('intimate images of a minor: consent is never offered as a way out',()=>{for(const tool in TOOLS){const r=evaluate({...base,tool,purpose:'fake',who:'none',minor:'yes'},[]);assert.equal(r.level,3);assert.match(r.issues[0].title,/illegal/);assert.ok(!/without (explicit )?consent|explicit consent/.test(r.issues[0].act))}});
+
+// ---- two languages
+const ENGLISH=/\b(the|and|you|your|with|this|that|not|are|from|they|clean(ed)? up|paste|applies)\b/i;
+test('English and Dutch have exactly the same texts',()=>{const walk=(a,b,p)=>{assert.deepEqual(Object.keys(b).sort(),Object.keys(a).sort(),p);for(const k in a){assert.equal(typeof b[k],typeof a[k],p+k);if(typeof a[k]==='object')walk(a[k],b[k],p+k+'.');else if(typeof a[k]==='function')assert.equal(b[k].length,a[k].length,p+k);else assert.ok(b[k].trim(),p+k)}};
+  const bare=({labels,placeholders,...x})=>x;walk(bare(EN),bare(NL),'');assert.deepEqual(PURPOSE_GROUPS.flat().sort(),Object.keys(PURPOSES).sort());assert.equal(LEVELS.length,EN.levels.length);assert.equal(PURPOSE_GROUPS.length,EN.pgroups.length)});
+test('every label and placeholder the finders can give has a Dutch word',()=>{const src=fs.readFileSync(new URL('../src/detect.js',import.meta.url),'utf8');
+  const words=[...src.matchAll(/'([A-Z][^'\n]{2,60})'/g)].map(m=>m[1]),caps=[...new Set(words.filter(w=>/^[A-Z_]+$/.test(w)&&w.length>1))],lab=[...new Set(words.filter(w=>/^[A-Z][A-Za-z]*[a-z ,(]/.test(w)&&!/^[A-Z_]+$/.test(w)))];
+  assert.ok(lab.length>35,lab.length);assert.deepEqual(lab.filter(l=>l!=='Claude'&&!NL.labels[l]),[]);assert.ok(caps.length>14);assert.deepEqual(caps.filter(c=>!/^(GOV_ID|FINANCIAL|OTHER_ID|GIVEN_NAME|STREET_NAME)$/.test(c)&&!NL.placeholders[c]),[],'the names left out here are Rampart’s own and never shown');
+  for(const k of ['identifies a person','sensitive about a person','business secret'])assert.ok(NL.labels['Possibly: '+k])});
+test('every combination of answers gives the same verdict in Dutch, fully in Dutch',()=>{let n=0;const T=['x','Patiënt an@x.be, rijksregisternummer 85.07.30-033.28, diabetes, vertrouwelijk, strafblad, leerling','sollicitant, All rights reserved'];
+  for(const t of T)for(const tool in TOOLS)for(const role in ROLES)for(const purpose in PURPOSES)for(const who in WHO)for(const conf in CONF)for(const minor in MINOR){const c={tool,role,purpose,who,conf,minor},a=ev(t,c),b=ev(t,c,undefined,NL);n++;
+    assert.equal(b.level,a.level);assert.deepEqual(b.issues.map(i=>[i.key,i.level,i.law.length]),a.issues.map(i=>[i.key,i.level,i.law.length]));assert.deepEqual([...b.gdpr,...b.ai].map(g=>g.st),[...a.gdpr,...a.ai].map(g=>g.st));
+    const s=JSON.stringify([b.issues.map(({ev,law,...i})=>[i,law.map(l=>l.t)]),b.gdpr.map(g=>[g.q,g.a,g.ref.t]),b.ai.map(g=>[g.q,g.a,g.when,g.ref.t])]);assert.ok(!/undefined|NaN|\[object/.test(s));assert.ok(!ENGLISH.test(s),s.match(ENGLISH)?.[0]+' in '+s.slice(Math.max(0,s.search(ENGLISH)-60),s.search(ENGLISH)+60))}
+  assert.equal(n,11232)});
+test('no English left in the fixed Dutch texts',()=>{const walk=(o,p)=>{for(const k in o){if(p===''&&['url','samples'].includes(k))continue;const v=o[k];if(typeof v==='object')walk(v,p+k+'.');else if(typeof v==='string')assert.ok(!ENGLISH.test(v.replace(/<[^>]*>/g,' ')),p+k+': '+v.slice(0,90))}};walk(NL,'')});
+test('language: link, then saved choice, then the browser, then English',()=>{assert.equal(pickLang('?lang=nl','en',['en']),'nl');assert.equal(pickLang('?lang=xx','nl',['en']),'nl');assert.equal(pickLang('','nl',['en-GB']),'nl');assert.equal(pickLang('','',['nl-BE','en']),'nl');assert.equal(pickLang('','',['fr-BE','nl-BE','en']),'nl');
+  assert.equal(pickLang('','',['en-US','nl']),'en');assert.equal(pickLang('','',['fr-FR','de']),'en');assert.equal(pickLang('','',undefined),'en');assert.equal(pickLang('?lang=constructor','__proto__',['toString']),'en')});
+test('Dutch placeholders are used in the cleaned-up copy, and are not found again',()=>{const t=NL.samples[0].t,F=s=>finalize(s,[...detect(s),...fromNames(s)]),c=clean(t,F(t),NL.placeholders);assert.match(c,/\[NAAM_1\]/);assert.match(c,/\[GEBOORTEDATUM_1\]/);assert.ok(!/Annelies|84\.03\.12|0470|Kerkstraat/.test(c));assert.deepEqual(F(c).filter(f=>f.ph).map(f=>f.value),[])});
+test('examples give the same findings in both languages',()=>{const c=s=>[...new Set(finalize(s,[...detect(s),...fromNames(s)]).map(f=>f.cat))].sort();EN.samples.forEach((s,i)=>assert.deepEqual(c(NL.samples[i].t),c(s.t),s.n))});

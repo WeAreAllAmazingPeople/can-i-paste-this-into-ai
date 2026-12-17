@@ -1,0 +1,61 @@
+MAG IK DIT IN AI PLAKKEN?
+Antwoord: Nog niet. Eerst opschonen
+Datum: 17 december 2026
+
+JE ANTWOORDEN
+Tool: Gratis of persoonlijk account
+Context: Werk of studie
+Doel: Schrijven, samenvatten, vertalen of brainstormen
+Over wie: Over anderen
+Iemand onder 18: Nee
+Vertrouwelijk: Weet ik niet
+
+GEVONDEN (de gegevens zelf staan hier bewust niet)
+- Gezondheid: 4
+- Naam van een persoon: 2
+- Geboortedatum: 1
+- Belgisch rijksregisternummer (controlegetal klopt): 1
+- Adres: 1
+- Telefoonnummer: 1
+
+WAAROM
+- [Eerst opschonen] Er staan identiteits- of banknummers in: nationaal nummer
+  Met deze nummers kan iemand identiteitsfraude plegen, en een AI heeft ze bijna nooit nodig om te antwoorden. In België heb je voor het gebruik van het rijksregisternummer meestal een wettelijke basis of een machtiging nodig, volgens de wet van 8 augustus 1983.
+  Doen: Haal de nummers weg. Je vraag werkt net zo goed zonder.
+  Zie: AVG art. 5(1)(c); AVG art. 87; AVG art. 32; Belgische wet van 8 augustus 1983, art. 8 (uitleg in het Engels)
+- [Eerst opschonen] Het koppelt mensen aan gevoelige informatie: gezondheid
+  De AVG verbiedt het verwerken van zulke gegevens, tenzij er een specifieke uitzondering geldt, zoals uitdrukkelijke toestemming of het verlenen van zorg. In een gratis of persoonlijk account heb je zelden zo’n uitzondering.
+  Doen: Haal alles weg wat naar een persoon wijst, of laat het gevoelige detail weg.
+  Zie: AVG art. 9
+- [Eerst opschonen] Er staan persoonsgegevens van anderen in: namen, geboortedatum, adres en telefoonnummer
+  Plakken telt als verwerken en delen. Bij een gratis of persoonlijk account is er meestal geen verwerkersovereenkomst, en je tekst kan worden gebruikt om het model te trainen.
+  Doen: Haal de namen en details weg, of gebruik een goedgekeurd account.
+  Zie: AVG art. 4(1); AVG art. 5(1)(c); AVG art. 6; AVG art. 28
+- [Met voorwaarden] Je weet niet zeker of het vertrouwelijk is
+  Software herkent geen geheim als dat er niet bij staat. Vraag je af: is het een probleem als een concurrent, klant of journalist dit leest?
+  Doen: Is het antwoord ja? Zet “Is het vertrouwelijk?” dan op Ja.
+  Zie: Richtlijn bedrijfsgeheimen art. 2, punt 1
+
+DEZELFDE TEKST, ANDERE TOOL (zoals ze is / opgeschoond)
+- Gratis of persoonlijk account: Eerst opschonen / Met voorwaarden
+- Weet ik niet: Eerst opschonen / Met voorwaarden
+- Goedgekeurd werkaccount: Eerst opschonen / Met voorwaarden
+- Lokale AI: Met voorwaarden / Met voorwaarden
+
+AVG
+- [Geldt] AVG art. 2(2)(c). Geldt de AVG voor jou? Ja. Je verwerkt informatie over echte mensen voor je werk of studie.
+- [Geldt] AVG art. 4(1). Zijn het persoonsgegevens? Ja: nationaal nummer, namen, geboortedatum, adres en telefoonnummer. Namen vervangen door codes heet pseudonimiseren, en het resultaat blijft meestal een persoonsgegeven.
+- [Geldt] AVG art. 9. Zijn het bijzondere persoonsgegevens? De tekst vermeldt gezondheid. Gekoppeld aan een persoon is dat verboden, tenzij een uitzondering uit lid 2 geldt.
+- [Geldt] AVG art. 5(1)(b)–(c). Heb je alles nodig? Doelbinding en minimale gegevensverwerking: gebruik gegevens alleen voor het doel waarvoor ze zijn verzameld, en alleen wat je taak nodig heeft. Daarom is opschonen meestal de snelste oplossing.
+- [Kijk dit na] AVG art. 6. Wat is je rechtsgrond? Je hebt er een nodig, zoals een overeenkomst, een wettelijke plicht of een gerechtvaardigd belang dat je hebt afgewogen. “Het was handig” staat niet op de lijst. Je organisatie beslist dit, niet de tool.
+- [Kijk dit na] AVG art. 13. Weten de mensen het? Mensen moeten weten welke soorten ontvangers hun gegevens krijgen (artikelen 13 en 14). Kijk na of jullie privacyverklaring AI-tools vermeldt.
+- [Geldt] AVG art. 28. Is er een verwerkersovereenkomst? Verplicht als een bedrijf persoonsgegevens voor jou verwerkt. Bij gratis en persoonlijke accounts zit er normaal geen bij.
+- [Kijk dit na] AVG art. 44. Gaan de gegevens buiten de EU? Veel AI-aanbieders zitten in de Verenigde Staten of gebruiken er servers. Daarvoor is een geldig doorgiftemechanisme nodig, volgens hoofdstuk V (artikelen 44 tot en met 49).
+- [Kijk dit na] AVG art. 35. Is een effectbeoordeling (DPIA) nodig? Waarschijnlijk wel, als dit een gewoonte wordt: nieuwe technologie samen met gevoelige gegevens of het beoordelen van mensen is een typische aanleiding. Vraag het je DPO.
+- [Kijk dit na] AVG art. 33. Wat als je het al geplakt hebt? Het kan een datalek zijn. Vertel het meteen aan je DPO of leidinggevende: vanaf het moment dat je organisatie het weet, heeft ze 72 uur om het te melden aan de toezichthouder, tenzij een risico voor mensen onwaarschijnlijk is.
+
+AI ACT
+- [Geldt] AI Act art. 2(10). Geldt de AI Act voor jou? Ja. Wie AI professioneel gebruikt, maakt de eigen organisatie tot “gebruiksverantwoordelijke” (artikel 3, punt 4; in het Engels “deployer”). De wet kijkt naar waarvoor je AI gebruikt. Ze verbiedt niet om bepaalde woorden te plakken. (Van kracht sinds 2 februari 2025, in fasen)
+- [Kijk dit na] AI Act art. 4. Werkt je organisatie aan AI-geletterdheid? Organisaties moeten maatregelen nemen om de AI-geletterdheid van hun personeel te ondersteunen. Nadenken voor je plakt, is daar een goed voorbeeld van. (Van kracht sinds 2 februari 2025, herschreven op 27 juli 2026)
+
+Algemene informatie om bewust te maken, geen juridisch advies. “Niets gevonden” betekent niet “veilig”.

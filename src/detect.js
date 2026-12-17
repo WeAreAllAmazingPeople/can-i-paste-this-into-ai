@@ -217,10 +217,10 @@ export function childSignal(F,now=new Date()){
     if(f.type==='benat'){const s=dg(f.value),b=s.slice(0,9);return 97-mod97('2'+b)===+s.slice(9)&&under(2000+ +s.slice(0,2),+s.slice(2,4)%20||1,+s.slice(4,6)||1)}
     return false})||null;
 }
-export function clean(text,list){
+export function clean(text,list,words={}){
   const ids={},n={};let out='',p=0;
   for(const x of list){if(!x.ph)continue;const k=x.ph+'|'+x.value.toLowerCase();
-    if(!ids[k]){n[x.ph]=(n[x.ph]||0)+1;ids[k]=`[${x.ph}_${n[x.ph]}]`}
+    if(!ids[k]){n[x.ph]=(n[x.ph]||0)+1;ids[k]=`[${words[x.ph]||x.ph}_${n[x.ph]}]`}
     out+=text.slice(p,x.start)+ids[k];p=x.end}
   return out+text.slice(p);
 }

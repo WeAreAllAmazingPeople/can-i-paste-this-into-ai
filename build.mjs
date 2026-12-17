@@ -1,5 +1,5 @@
 // Builds dist/web (online page) and dist/*-offline.html (single file). Run: npm ci && npm run build (which first fetches the model)
-import {build} from 'esbuild';import fs from 'fs';
+import {build} from 'esbuild';import fs from 'fs';import EN from './src/lang/en.js';
 const nm='node_modules/',M=nm+'@nationaldesignstudio/rampart-edge/',OFFLINE='dist/Can-I-paste-this-into-AI-offline.html';
 const glue=fs.realpathSync(M+'runtime/ort-wasm-simd-threaded.mjs');
 const patch={name:'glue',setup(b){
@@ -15,7 +15,9 @@ const ui=(await build({...common,entryPoints:['src/ui.js'],charset:'utf8'})).out
 const b64=p=>fs.readFileSync(p).toString('base64');
 const face=(n,f)=>`@font-face{font-family:"${n}";font-weight:300 900;font-display:swap;src:url(data:font/woff2;base64,${b64(nm+`@fontsource-variable/${f}/files/${f}-latin-wght-normal.woff2`)}) format("woff2")}`;
 const fonts=face('Red Hat Display','red-hat-display')+'\n'+face('Red Hat Text','red-hat-text');
-const tpl=fs.readFileSync('src/page.html','utf8');const esc=s=>s.replace(/<\/script/gi,'<\\/script');
+// the page is delivered with its English texts in place; src/ui.js swaps them when another language fits better
+const word=k=>{if(typeof EN.page[k]!=='string')throw new Error('no text for '+k);return EN.page[k]};
+const tpl=fs.readFileSync('src/page.html','utf8').replace('{{title}}',word('title')).replace(/(data-t="(\w+)"[^>]*>)(?=<\/)/g,(m,a,k)=>a+word(k)).replace(/(?:placeholder="" )?data-ta="([\w-]+):(\w+)"/g,(m,a,k)=>`${a}="${word(k)}" data-ta="${a}:${k}"`);const esc=s=>s.replace(/<\/script/gi,'<\\/script');
 const put=(s,o)=>{for(const k in o)s=s.replace(`{{${k}}}`,()=>o[k]);return s};
 fs.rmSync('dist',{recursive:true,force:true});fs.mkdirSync('dist/web/model',{recursive:true});
 // every licence text travels with both versions

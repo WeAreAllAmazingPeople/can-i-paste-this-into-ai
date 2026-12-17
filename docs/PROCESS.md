@@ -15,6 +15,7 @@ The owner asked, in this order:
 7. Add the list of first names and package version 0.3.
 8. Put it on GitHub: MIT for the code, CC BY 4.0 for the texts, credit to Amazing People, licences of others covered, ready for GitHub Pages.
 9. Add the question "Is anyone in it under 18?".
+10. Make the page available in English and Dutch, with language detection and a switch.
 
 Point 3 arrived during the build and made "Clean it up first" one of the four verdicts.
 
@@ -30,6 +31,7 @@ Point 3 arrived during the build and made "Clean it up first" one of the four ve
 8. **Version 0.3.** Built the name list from open data, and tested on text that others had labelled. That showed how often Rampart takes places and companies for people, so a second list now filters those.
 9. **Version 0.3.1.** Checked the licence of every part at its source, added the missing texts, and prepared the page for GitHub Pages.
 10. **Version 0.4.** Tested first what the tool did with texts about children. It only noticed words such as "leerling", not ages. Added the question, and patterns that suggest the answer.
+11. **Version 0.5.** Moved every text out of the code into one file per language. Then compared the old and new English output over 59,904 combinations, to be sure nothing had changed. The Dutch was written as Dutch, with the terms of the official law texts.
 
 ## Decisions
 
@@ -45,6 +47,8 @@ Point 3 arrived during the build and made "Clean it up first" one of the four ve
 | Names sorted by counting, not by feeling | "Mark", "Rose" and "Florence" are also words or places. Labelled text shows how often |
 | Test on fresh sentences | Scores on sentences used for tuning are flattering |
 | Gemini Nano optional, never for Dutch | It doesn't support Dutch, and needs a capable computer |
+| One set of rules, with texts per language | Two sets would drift apart, and then the language would change the verdict |
+| Dutch links to Dutch law texts | People should be able to check the source in their own language |
 | A separate offline version | Gemini Nano doesn't run in the hosted page, and one file can block all connections |
 | Leave found values out of the copied report | A privacy report shouldn't leak |
 
@@ -113,9 +117,10 @@ Most of this came from summaries of web pages and law firm articles, not from a 
 ## Next steps
 
 1. Test on a few dozen real, harmless texts from work.
-2. Have a DPO or lawyer read `src/rules.js`, which holds nearly all legal text, and the last two sections of `src/page.html`.
-3. Try Gemini Nano once on a suitable computer.
-4. Collect wrong hits and misses from a few colleagues, and add them to `test/unit.test.mjs`.
+2. Have a DPO or lawyer read `src/lang/nl.js` and `src/lang/en.js`, which hold all legal text.
+3. Have a colleague read the Dutch page once for tone.
+4. Try Gemini Nano once on a suitable computer.
+5. Collect wrong hits and misses from a few colleagues, and add them to `test/unit.test.mjs`.
 
 ## Sources
 
