@@ -1,6 +1,6 @@
 # SPEC: Can I paste this into AI?
 
-Version 0.5.0, 17 December 2026. Describes the code in this package as it is. Section 11 lists where it falls short.
+Version 0.5.1, 17 December 2026. Describes the code in this package as it is. Section 11 lists where it falls short.
 
 ## 1. Purpose
 
@@ -367,6 +367,7 @@ Code: MIT. Texts: CC BY 4.0. Both © 2026 Amazing People. Parts made by others k
 
 | Version | What changed |
 |---|---|
+| 0.5.1 | Corrected the Dutch sentence about the makers of the parts used |
 | 0.5.0 | Page in English and Dutch, with language detection and a switch; all texts moved to `src/lang/` |
 | 0.4.0 | Question "Is anyone in it under 18?"; recognises ages, classes and children's dates of birth; a known first name on its own now counts too |
 | 0.3.1 | Licences chosen and completed; online version ready for GitHub Pages, with its own security policy; Gemini Nano online |
