@@ -63,7 +63,7 @@ A **finding** has a start, end, value, type, category, label, source (`rules`, `
 
 | Question | Answers |
 |---|---|
-| What kind of AI account are you using? | Free or personal account; not sure which terms apply; account approved by my organisation; AI on my own device |
+| What kind of AI account are you using? | Free or personal account; not sure; account approved by my organisation; no account: AI on my own device |
 | Work or private? | Work or study; private life |
 | What do you want the AI to do? | 13 purposes: 5 everyday uses, 5 kinds of decision about people, 3 sensitive uses |
 | Who is the text about? | No real people; only me; other people; not sure |
@@ -207,9 +207,9 @@ Every matching rule adds a reason with its own level. The highest level is the v
 ## 7. The report
 
 1. Verdict, main reason, up to three actions.
-2. Same text in all four tools, as it is and cleaned up.
+2. Same text in all four tools, original and cleaned up.
 3. All reasons, with action and legal references.
-4. The text with findings marked, and "Not an issue" for each.
+4. The text with findings marked, and "Ignore" for each.
 5. GDPR: 13 questions, each "Applies", "Check this" or "Not here".
 6. AI Act: 7 questions, the same way, with dates.
 7. What to do if it was already pasted.
@@ -228,7 +228,7 @@ The page exists in English, Dutch and French. It picks the first of these that g
 3. The languages set in the browser, in order
 4. English
 
-The switch is at the top of the page. It keeps the text, the answers and the findings marked as "Not an issue". An example is replaced by the same example in the other language. The choice is saved in the browser, and is the only thing the page stores.
+The switch is at the top of the page. It keeps the text, the answers and the findings marked as "Ignore". An example is replaced by the same example in the other language. The choice is saved in the browser, and is the only thing the page stores.
 
 The Dutch and French pages link to the law texts in their own language. The copied report and the placeholders follow the language of the page, for example `[NAAM_1]` or `[NOM_1]`. The language of the page has nothing to do with the language of the pasted text: every page reads Dutch, French, English and German.
 
@@ -329,7 +329,7 @@ These scores flatter: common names are on the list by design. On the first run v
 
 - Rare names, nicknames and surnames on their own.
 - Companies not on the list, such as "Siemens".
-- Public and historical figures count as persons. "Not an issue" removes them.
+- Public and historical figures count as persons. "Ignore" removes them.
 
 ### Other gaps
 
@@ -369,7 +369,7 @@ Code: MIT. Texts: CC BY 4.0. Both © 2026 Amazing People. Parts made by others k
 
 | Version | What changed |
 |---|---|
-| 0.6.1 | Shorter subtitle; the first question now asks for the kind of AI account |
+| 0.6.1 | Shorter subtitle; the first question now asks for the kind of AI account; clearer answers and buttons ("Clear example", "Ignore", "Original") |
 | 0.6.0 | Page in French; French health words, addresses, ages, classes and business terms added to the rules; Gemini Nano explains in French on the French page |
 | 0.5.1 | Corrected the Dutch sentence about the makers of the parts used |
 | 0.5.0 | Page in English and Dutch, with language detection and a switch; all texts moved to `src/lang/` |

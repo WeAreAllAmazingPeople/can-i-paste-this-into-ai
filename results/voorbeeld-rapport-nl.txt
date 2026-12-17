@@ -36,7 +36,7 @@ WAAROM
   Doen: Is het antwoord ja? Zet “Is het vertrouwelijk?” dan op Ja.
   Zie: Richtlijn bedrijfsgeheimen art. 2, punt 1
 
-DEZELFDE TEKST, ANDERE TOOL (zoals ze is / opgeschoond)
+DEZELFDE TEKST, ANDERE TOOL (origineel / opgeschoond)
 - Gratis of persoonlijk account: Eerst opschonen / Met voorwaarden
 - Weet ik niet: Eerst opschonen / Met voorwaarden
 - Goedgekeurd werkaccount: Eerst opschonen / Met voorwaarden

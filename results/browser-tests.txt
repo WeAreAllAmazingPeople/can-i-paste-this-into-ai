@@ -18,7 +18,7 @@ ok   online: finds a plain name the first version missed
 ok   online: the page cannot send anything to another site
 ok   online: the question about minors appears, fills itself in, and follows the own answer
 ok   online: shows all licence texts
-ok   online: "Not an issue" updates the findings, and can be undone
+ok   online: "Ignore" updates the findings, and can be undone
 ok   online: the copied report leaves out the values found
 ok   online: the cleaned-up copy has placeholders and no identifiers
 ok   offline: both Rampart models load and read the text
@@ -34,7 +34,7 @@ ok   offline: a newer text cancels the old one
 ok   offline: the name list finds a lone first name
 ok   offline: places, companies and Claude are not taken for people, real names are
 ok   offline: finds a plain name the first version missed
-     took 34.0 s, longest freeze 148 ms
+     took 37.6 s, longest freeze 126 ms
 ok   offline: a 60,000-character text is read, and the page never freezes for over half a second
 ok   offline: the page cannot send anything to another site
 ok   offline: the question about minors appears, fills itself in, and follows the own answer

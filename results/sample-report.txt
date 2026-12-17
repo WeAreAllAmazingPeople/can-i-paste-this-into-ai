@@ -36,7 +36,7 @@ WHY
   Do: If the answer is yes, change “Is it confidential?” to Yes.
   See: Trade Secrets Directive Art. 2(1)
 
-SAME TEXT, OTHER TOOL (as it is / cleaned up)
+SAME TEXT, OTHER TOOL (original / cleaned up)
 - Free or personal account: Clean up first / On conditions
 - Unsure: Clean up first / On conditions
 - Approved work account: Clean up first / On conditions

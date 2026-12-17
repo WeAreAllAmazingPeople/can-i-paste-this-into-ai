@@ -90,7 +90,7 @@ fieldset{border:0;margin:0 0 18px;padding:0}.opts{display:flex;flex-wrap:wrap;ga
   <div><h2 id="vt"></h2><p id="vr"></p><p id="pend" role="status" hidden></p><ul id="vdo"></ul>
    <div class="acts"><button class="btn" id="copyrep" type="button"></button><button class="btn alt" id="copyclean" type="button"></button></div>
    <p id="vnote" role="status"></p></div>
-  <div class="mx" id="mx"><h3 data-t="mx">Same text, other tool</h3><table><thead><tr><td style="background:none;height:auto;padding:0"></td><th scope="col" data-t="asis">As it is</th><th scope="col" data-t="cleaned">Cleaned up</th></tr></thead><tbody id="mxb"></tbody></table><p data-t="mxnote">With your other answers unchanged.</p></div>
+  <div class="mx" id="mx"><h3 data-t="mx">Same text, other tool</h3><table><thead><tr><td style="background:none;height:auto;padding:0"></td><th scope="col" data-t="asis">Original</th><th scope="col" data-t="cleaned">Cleaned up</th></tr></thead><tbody id="mxb"></tbody></table><p data-t="mxnote">With your other answers unchanged.</p></div>
  </div>
 </section>
 <a id="bar" href="#verdict" hidden></a>
@@ -124,7 +124,7 @@ ol.steps{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-co
 <nav class="scroll" aria-label="Report sections" data-ta="aria-label:navLabel"><a href="#why" data-t="n1">Why</a><a href="#found" data-t="n2">What was found</a><a href="#gdpr" data-t="n3">GDPR</a><a href="#aiact" data-t="n4">AI Act</a><a href="#after" data-t="n5">Already pasted?</a><a href="#limits" data-t="n6">Limits</a></nav>
 <main>
  <section id="why" class="band"><h2 data-t="why">Why you get this answer</h2><p class="lead" id="whyl"></p><div id="issues"></div></section>
- <section id="found" class="band"><h2 id="foundh"></h2><p class="lead" data-t="wrong">Wrong hit? Choose “Not an issue” and the answer updates.</p>
+ <section id="found" class="band"><h2 id="foundh"></h2><p class="lead" data-t="wrong">Wrong hit? Choose “Ignore” and the answer updates.</p>
   <div class="two"><div id="marked" tabindex="0" aria-label="Your text with findings marked" data-ta="aria-label:marked"></div><div><div id="flist"></div><button class="lnk" id="restore" type="button" hidden data-t="restore">Bring back ignored findings</button></div></div>
   <div class="readers">
    <div><h3 data-t="r1">Fixed rules</h3><p class="st" data-t="r1s">Done</p><p data-t="r1t">Patterns and checksums for numbers, addresses, passwords and sensitive words in Dutch, French, English and German, plus a list of about 3,400 first names. No AI.</p></div>
@@ -578,7 +578,7 @@ ol.steps{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-co
       nn: "https://www.claeysengels.be/en-gb/node/140"
     },
     ref: { g: (n, s) => `GDPR Art. ${n}${x(s)}`, rec: (n) => `GDPR Recital ${n}`, r38: "GDPR Recital 38 and Art. 8", a: (n, s) => `AI Act Art. ${n}${x(s)}`, x3: (p) => `AI Act Annex III, point ${p}`, omni: "Regulation (EU) 2026/1744", ts: "Trade Secrets Directive Art. 2(1)", cr: "Copyright Directive 2001/29/EC Art. 2", mdr: "Medical Devices Regulation (EU) 2017/745", nn: "Belgian Act of 8 August 1983, Art. 8" },
-    tools: { free: "Free or personal account", unknown: "Not sure which terms apply", work: "Account approved by my organisation", local: "AI that runs on my own device" },
+    tools: { free: "Free or personal account", unknown: "Not sure", work: "Account approved by my organisation", local: "No account: AI on my own device" },
     toolShort: { free: "Free or personal account", unknown: "Unsure", work: "Approved work account", local: "Local AI" },
     toolWord: { free: "a free or personal account", unknown: "a tool whose terms you don’t know", work: "an approved work account", local: "AI on your own device" },
     roles: { work: "Work or study", priv: "Private life" },
@@ -690,13 +690,13 @@ ol.steps{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-co
       found: (n) => n ? `${n} thing${n > 1 ? "s" : ""} stood out in your text` : "Nothing stood out in your text",
       seenBy: "seen by",
       src: { rules: "fixed rules", names: "the list of first names", edge: "Rampart Edge", rampart: "Rampart", nano: "Gemini Nano" },
-      notIssue: "Not an issue",
+      notIssue: "Ignore",
       noFind: "No findings. The sections below still show which rules matter for your use.",
       gdPriv: "For private use most of this doesn’t bind you. It does show what a company would have to consider.",
       gdN: (n, m) => `${n} of these ${m} questions clearly matter${n === 1 ? "s" : ""} for your text.`,
       gd0: "Nothing here clearly applies to this text.",
       status: ["Not here", "Check this", "Applies"],
-      clearBtn: (ex) => ex ? "Clear and paste mine" : "Clear",
+      clearBtn: (ex) => ex ? "Clear example" : "Clear",
       autoWord: (v) => `Filled in because the text says “${v}”. Change it if that’s wrong.`,
       autoDob: "Filled in because of a date of birth in the text. Change it if that’s wrong.",
       copyrep: "Copy report",
@@ -714,7 +714,7 @@ ol.steps{margin:22px 0 0;padding:0;list-style:none;display:grid;grid-template-co
       loading: "Loading",
       licFail: "Could not load. The same texts are in the licenses folder of the source code."
     },
-    report: { title: "CAN I PASTE THIS INTO AI?", answer: "Answer", date: "Date", note: "Note", answers: "YOUR ANSWERS", tool: "Tool", role: "Context", purpose: "Purpose", who: "About", minor: "Anyone under 18", auto: "suggested by the text", conf: "Confidential", found: "FOUND (values left out on purpose)", nothing: "Nothing", why: "WHY", act: "Do", see: "See", norule: "No rule was triggered", matrix: "SAME TEXT, OTHER TOOL (as it is / cleaned up)", gdpr: "GDPR", ai: "EU AI ACT", end: "General information for awareness, not legal advice. “Nothing found” does not mean “safe”." },
+    report: { title: "CAN I PASTE THIS INTO AI?", answer: "Answer", date: "Date", note: "Note", answers: "YOUR ANSWERS", tool: "Tool", role: "Context", purpose: "Purpose", who: "About", minor: "Anyone under 18", auto: "suggested by the text", conf: "Confidential", found: "FOUND (values left out on purpose)", nothing: "Nothing", why: "WHY", act: "Do", see: "See", norule: "No rule was triggered", matrix: "SAME TEXT, OTHER TOOL (original / cleaned up)", gdpr: "GDPR", ai: "EU AI ACT", end: "General information for awareness, not legal advice. “Nothing found” does not mean “safe”." },
     samples: [
       { n: "Patient note (Dutch)", t: `Vat deze nota samen voor de huisarts.
 
@@ -753,7 +753,7 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       qMinor: "Is anyone in it under 18?",
       qConf: "Is it confidential?",
       mx: "Same text, other tool",
-      asis: "As it is",
+      asis: "Original",
       cleaned: "Cleaned up",
       mxnote: "With your other answers unchanged.",
       navLabel: "Report sections",
@@ -764,7 +764,7 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       n5: "Already pasted?",
       n6: "Limits",
       why: "Why you get this answer",
-      wrong: "Wrong hit? Choose “Not an issue” and the answer updates.",
+      wrong: "Wrong hit? Choose “Ignore” and the answer updates.",
       marked: "Your text with findings marked",
       restore: "Bring back ignored findings",
       r1: "Fixed rules",
@@ -959,7 +959,7 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       nn: "https://www.claeysengels.be/en-gb/node/140"
     },
     ref: { g: (n, s) => `AVG art. ${n}${x2(s)}`, rec: (n) => `AVG overweging ${n}`, r38: "AVG overweging 38 en art. 8", a: (n, s) => `AI Act art. ${n}${x2(s)}`, x3: (p) => `AI Act bijlage III, punt ${x2(p)}`, omni: "Verordening (EU) 2026/1744", ts: "Richtlijn bedrijfsgeheimen art. 2, punt 1", cr: "Auteursrechtrichtlijn 2001/29/EG art. 2", mdr: "Verordening medische hulpmiddelen (EU) 2017/745", nn: "Belgische wet van 8 augustus 1983, art. 8 (uitleg in het Engels)" },
-    tools: { free: "Gratis of persoonlijk account", unknown: "Ik weet niet welke voorwaarden gelden", work: "Account dat mijn organisatie goedkeurt", local: "AI die op mijn eigen toestel draait" },
+    tools: { free: "Gratis of persoonlijk account", unknown: "Weet ik niet", work: "Account dat mijn organisatie goedkeurt", local: "Geen account: AI op mijn eigen toestel" },
     toolShort: { free: "Gratis of persoonlijk account", unknown: "Weet ik niet", work: "Goedgekeurd werkaccount", local: "Lokale AI" },
     toolWord: { free: "een gratis of persoonlijk account", unknown: "een tool waarvan je de voorwaarden niet kent", work: "een goedgekeurd werkaccount", local: "AI op je eigen toestel" },
     roles: { work: "Werk of studie", priv: "Privé" },
@@ -1070,13 +1070,13 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       found: (n) => n ? n === 1 ? "1 ding viel op in je tekst" : `${n} dingen vielen op in je tekst` : "Er viel niets op in je tekst",
       seenBy: "gezien door",
       src: { rules: "vaste regels", names: "de lijst met voornamen", edge: "Rampart Edge", rampart: "Rampart", nano: "Gemini Nano" },
-      notIssue: "Geen probleem",
+      notIssue: "Negeren",
       noFind: "Niets gevonden. Hieronder zie je nog altijd welke regels belangrijk zijn voor jouw gebruik.",
       gdPriv: "Privé ben je aan het meeste hiervan niet gebonden. Je ziet wel waar een bedrijf rekening mee moet houden.",
       gdN: (n, m) => n === 1 ? `1 van deze ${m} vragen is duidelijk van belang voor je tekst.` : `${n} van deze ${m} vragen zijn duidelijk van belang voor je tekst.`,
       gd0: "Niets hiervan geldt duidelijk voor deze tekst.",
       status: ["Niet hier", "Kijk dit na", "Geldt"],
-      clearBtn: (ex) => ex ? "Wissen en mijn tekst plakken" : "Wissen",
+      clearBtn: (ex) => ex ? "Voorbeeld wissen" : "Wissen",
       autoWord: (v) => `Ingevuld omdat er “${v}” in de tekst staat. Klopt het niet? Pas het aan.`,
       autoDob: "Ingevuld door een geboortedatum in de tekst. Klopt het niet? Pas het aan.",
       copyrep: "Rapport kopiëren",
@@ -1094,7 +1094,7 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       loading: "Laadt",
       licFail: "Kon niet laden. Dezelfde teksten staan in de map licenses van de broncode."
     },
-    report: { title: "MAG IK DIT IN AI PLAKKEN?", answer: "Antwoord", date: "Datum", note: "Let op", answers: "JE ANTWOORDEN", tool: "Tool", role: "Context", purpose: "Doel", who: "Over wie", minor: "Iemand onder 18", auto: "voorgesteld door de tekst", conf: "Vertrouwelijk", found: "GEVONDEN (de gegevens zelf staan hier bewust niet)", nothing: "Niets", why: "WAAROM", act: "Doen", see: "Zie", norule: "Geen enkele regel sloeg aan", matrix: "DEZELFDE TEKST, ANDERE TOOL (zoals ze is / opgeschoond)", gdpr: "AVG", ai: "AI ACT", end: "Algemene informatie om bewust te maken, geen juridisch advies. “Niets gevonden” betekent niet “veilig”." },
+    report: { title: "MAG IK DIT IN AI PLAKKEN?", answer: "Antwoord", date: "Datum", note: "Let op", answers: "JE ANTWOORDEN", tool: "Tool", role: "Context", purpose: "Doel", who: "Over wie", minor: "Iemand onder 18", auto: "voorgesteld door de tekst", conf: "Vertrouwelijk", found: "GEVONDEN (de gegevens zelf staan hier bewust niet)", nothing: "Niets", why: "WAAROM", act: "Doen", see: "Zie", norule: "Geen enkele regel sloeg aan", matrix: "DEZELFDE TEKST, ANDERE TOOL (origineel / opgeschoond)", gdpr: "AVG", ai: "AI ACT", end: "Algemene informatie om bewust te maken, geen juridisch advies. “Niets gevonden” betekent niet “veilig”." },
     samples: [
       { n: "Patiëntnota", t: `Vat deze nota samen voor de huisarts.
 
@@ -1133,7 +1133,7 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       qMinor: "Gaat het over iemand onder 18?",
       qConf: "Is het vertrouwelijk?",
       mx: "Dezelfde tekst, andere tool",
-      asis: "Zoals ze is",
+      asis: "Origineel",
       cleaned: "Opgeschoond",
       mxnote: "Je andere antwoorden blijven gelijk.",
       navLabel: "Onderdelen van het rapport",
@@ -1144,7 +1144,7 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       n5: "Al geplakt?",
       n6: "Grenzen",
       why: "Waarom je dit antwoord krijgt",
-      wrong: "Niet terecht? Kies “Geen probleem” en het antwoord past zich aan.",
+      wrong: "Niet terecht? Kies “Negeren” en het antwoord past zich aan.",
       marked: "Je tekst met de vondsten gemarkeerd",
       restore: "Genegeerde vondsten terughalen",
       r1: "Vaste regels",
@@ -1207,7 +1207,7 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       nn: "https://www.claeysengels.be/en-gb/node/140"
     },
     ref: { g: (n, s) => `RGPD art. ${n}${x3(s)}`, rec: (n) => `RGPD considérant ${n}`, r38: "RGPD considérant 38 et art. 8", a: (n, s) => `AI Act art. ${n}${x3(s)}`, x3: (p) => `AI Act annexe III, ${/ /.test(p) ? "points" : "point"} ${x3(p)}`, omni: "Règlement (UE) 2026/1744", ts: "Directive sur les secrets d’affaires, art. 2, point 1", cr: "Directive sur le droit d’auteur 2001/29/CE, art. 2", mdr: "Règlement sur les dispositifs médicaux (UE) 2017/745", nn: "Loi belge du 8 août 1983, art. 8 (explication en anglais)" },
-    tools: { free: "Compte gratuit ou personnel", unknown: "Je ne connais pas les conditions", work: "Compte approuvé par mon organisation", local: "IA qui tourne sur mon propre appareil" },
+    tools: { free: "Compte gratuit ou personnel", unknown: "Je ne sais pas", work: "Compte approuvé par mon organisation", local: "Pas de compte : IA sur mon appareil" },
     toolShort: { free: "Compte gratuit ou personnel", unknown: "Je ne sais pas", work: "Compte pro approuvé", local: "IA locale" },
     toolWord: { free: "un compte gratuit ou personnel", unknown: "un outil dont vous ne connaissez pas les conditions", work: "un compte professionnel approuvé", local: "une IA sur votre propre appareil" },
     roles: { work: "Travail ou études", priv: "Privé" },
@@ -1318,13 +1318,13 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       found: (n) => n ? n === 1 ? "1 élément repéré dans votre texte" : `${n} éléments repérés dans votre texte` : "Rien de particulier dans votre texte",
       seenBy: "vu par",
       src: { rules: "les règles fixes", names: "la liste de prénoms", edge: "Rampart Edge", rampart: "Rampart", nano: "Gemini Nano" },
-      notIssue: "Pas un problème",
+      notIssue: "Ignorer",
       noFind: "Rien trouvé. Vous voyez toujours ci-dessous quelles règles comptent pour votre usage.",
       gdPriv: "En privé, la plupart de ces règles ne vous lient pas. Vous voyez toutefois ce dont une entreprise doit tenir compte.",
       gdN: (n, m) => n === 1 ? `1 de ces ${m} questions compte clairement pour votre texte.` : `${n} de ces ${m} questions comptent clairement pour votre texte.`,
       gd0: "Rien ici ne s’applique clairement à ce texte.",
       status: ["Pas ici", "À vérifier", "S’applique"],
-      clearBtn: (ex) => ex ? "Effacer et coller mon texte" : "Effacer",
+      clearBtn: (ex) => ex ? "Effacer l’exemple" : "Effacer",
       autoWord: (v) => `Rempli parce que le texte contient « ${v} ». Ce n’est pas correct ? Modifiez la réponse.`,
       autoDob: "Rempli à cause d’une date de naissance dans le texte. Ce n’est pas correct ? Modifiez la réponse.",
       copyrep: "Copier le rapport",
@@ -1342,7 +1342,7 @@ Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk
       loading: "Chargement",
       licFail: "Chargement impossible. Les mêmes textes se trouvent dans le dossier licenses du code source."
     },
-    report: { title: "PUIS-JE COLLER CECI DANS UNE IA ?", answer: "Réponse", date: "Date", note: "Attention", answers: "VOS RÉPONSES", tool: "Outil", role: "Contexte", purpose: "But", who: "Personnes concernées", minor: "Personne de moins de 18 ans", auto: "suggéré par le texte", conf: "Confidentiel", found: "TROUVÉ (les données elles-mêmes sont volontairement omises)", nothing: "Rien", why: "POURQUOI", act: "À faire", see: "Voir", norule: "Aucune règle déclenchée", matrix: "MÊME TEXTE, AUTRE OUTIL (tel quel / nettoyé)", gdpr: "RGPD", ai: "AI ACT", end: "Informations générales pour sensibiliser, pas un avis juridique. « Rien trouvé » ne veut pas dire « sans danger »." },
+    report: { title: "PUIS-JE COLLER CECI DANS UNE IA ?", answer: "Réponse", date: "Date", note: "Attention", answers: "VOS RÉPONSES", tool: "Outil", role: "Contexte", purpose: "But", who: "Personnes concernées", minor: "Personne de moins de 18 ans", auto: "suggéré par le texte", conf: "Confidentiel", found: "TROUVÉ (les données elles-mêmes sont volontairement omises)", nothing: "Rien", why: "POURQUOI", act: "À faire", see: "Voir", norule: "Aucune règle déclenchée", matrix: "MÊME TEXTE, AUTRE OUTIL (original / nettoyé)", gdpr: "RGPD", ai: "AI ACT", end: "Informations générales pour sensibiliser, pas un avis juridique. « Rien trouvé » ne veut pas dire « sans danger »." },
     samples: [
       { n: "Note sur un patient", t: `Résumez cette note pour le médecin traitant.
 
@@ -1381,7 +1381,7 @@ Ces dernières semaines, Chloé se dispute souvent dans la cour de récréation 
       qMinor: "S’agit-il d’une personne de moins de 18 ans ?",
       qConf: "Est-ce confidentiel ?",
       mx: "Même texte, autre outil",
-      asis: "Tel quel",
+      asis: "Original",
       cleaned: "Nettoyé",
       mxnote: "Vos autres réponses restent les mêmes.",
       navLabel: "Parties du rapport",
@@ -1392,7 +1392,7 @@ Ces dernières semaines, Chloé se dispute souvent dans la cour de récréation 
       n5: "Déjà collé ?",
       n6: "Limites",
       why: "Pourquoi cette réponse",
-      wrong: "Une erreur ? Choisissez « Pas un problème » et la réponse s’adapte.",
+      wrong: "Une erreur ? Choisissez « Ignorer » et la réponse s’adapte.",
       marked: "Votre texte avec les éléments surlignés",
       restore: "Rétablir les éléments ignorés",
       r1: "Règles fixes",

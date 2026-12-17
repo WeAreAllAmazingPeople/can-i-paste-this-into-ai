@@ -36,7 +36,7 @@ POURQUOI
   À faire : La réponse est oui ? Alors choisissez Oui à la question « Est-ce confidentiel ? ».
   Voir : Directive sur les secrets d’affaires, art. 2, point 1
 
-MÊME TEXTE, AUTRE OUTIL (tel quel / nettoyé)
+MÊME TEXTE, AUTRE OUTIL (original / nettoyé)
 - Compte gratuit ou personnel : À nettoyer / Sous conditions
 - Je ne sais pas : À nettoyer / Sous conditions
 - Compte pro approuvé : À nettoyer / Sous conditions
