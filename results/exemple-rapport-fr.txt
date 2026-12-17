@@ -1,0 +1,61 @@
+PUIS-JE COLLER CECI DANS UNE IA ?
+Réponse : Pas encore. Nettoyez d’abord
+Date : 17 décembre 2026
+
+VOS RÉPONSES
+Outil : Compte gratuit ou personnel
+Contexte : Travail ou études
+But : Écrire, résumer, traduire ou chercher des idées
+Personnes concernées : D’autres personnes
+Personne de moins de 18 ans : Non
+Confidentiel : Je ne sais pas
+
+TROUVÉ (les données elles-mêmes sont volontairement omises)
+- Santé : 5
+- Nom d’une personne : 2
+- Date de naissance : 1
+- Numéro de registre national belge (chiffre de contrôle correct) : 1
+- Adresse : 1
+- Numéro de téléphone : 1
+
+POURQUOI
+- [À nettoyer] Le texte contient des numéros d’identité ou bancaires : numéro national
+  Ces numéros permettent une usurpation d’identité, et une IA n’en a presque jamais besoin pour répondre. En Belgique, utiliser le numéro de registre national exige le plus souvent une base légale ou une autorisation, selon la loi du 8 août 1983.
+  À faire : Retirez les numéros. Votre question fonctionne tout aussi bien sans eux.
+  Voir : RGPD art. 5(1)(c); RGPD art. 87; RGPD art. 32; Loi belge du 8 août 1983, art. 8 (explication en anglais)
+- [À nettoyer] Le texte relie des personnes à des informations sensibles : santé
+  Le RGPD interdit de traiter ces données, sauf si une exception précise s’applique, comme le consentement explicite ou la prestation de soins. Avec un compte gratuit ou personnel, une telle exception s’applique rarement.
+  À faire : Retirez tout ce qui désigne une personne, ou laissez le détail sensible de côté.
+  Voir : RGPD art. 9
+- [À nettoyer] Le texte contient des données personnelles d’autres personnes : noms, date de naissance, adresse et numéro de téléphone
+  Coller, c’est traiter et partager. Avec un compte gratuit ou personnel, il n’y a généralement pas de contrat de sous-traitance, et votre texte peut servir à entraîner le modèle.
+  À faire : Retirez les noms et les détails, ou utilisez un compte approuvé.
+  Voir : RGPD art. 4(1); RGPD art. 5(1)(c); RGPD art. 6; RGPD art. 28
+- [Sous conditions] Vous ne savez pas si c’est confidentiel
+  Un logiciel ne reconnaît pas un secret si rien ne l’indique. Demandez-vous : serait-ce un problème si un concurrent, un client ou un journaliste lisait ceci ?
+  À faire : La réponse est oui ? Alors choisissez Oui à la question « Est-ce confidentiel ? ».
+  Voir : Directive sur les secrets d’affaires, art. 2, point 1
+
+MÊME TEXTE, AUTRE OUTIL (tel quel / nettoyé)
+- Compte gratuit ou personnel : À nettoyer / Sous conditions
+- Je ne sais pas : À nettoyer / Sous conditions
+- Compte pro approuvé : À nettoyer / Sous conditions
+- IA locale : Sous conditions / Sous conditions
+
+RGPD
+- [S’applique] RGPD art. 2(2)(c). Le RGPD s’applique-t-il à vous ? Oui. Vous traitez des informations sur des personnes réelles pour votre travail ou vos études.
+- [S’applique] RGPD art. 4(1). S’agit-il de données à caractère personnel ? Oui : numéro national, noms, date de naissance, adresse et numéro de téléphone. Remplacer les noms par des codes s’appelle la pseudonymisation, et le résultat reste généralement une donnée personnelle.
+- [S’applique] RGPD art. 9. S’agit-il de données particulières (sensibles) ? Le texte contient des informations de ce type : santé. Reliées à une personne, elles ne peuvent pas être traitées, sauf si une exception du paragraphe 2 s’applique.
+- [S’applique] RGPD art. 5(1)(b)–(c). Avez-vous besoin de tout ? Limitation des finalités et minimisation des données : utilisez les données uniquement pour le but de leur collecte, et uniquement ce dont votre tâche a besoin. C’est pourquoi nettoyer est souvent la solution la plus rapide.
+- [À vérifier] RGPD art. 6. Quelle est votre base légale ? Il vous en faut une, par exemple un contrat, une obligation légale ou un intérêt légitime que vous avez mis en balance. « C’était pratique » ne figure pas sur la liste. C’est votre organisation qui décide, pas l’outil.
+- [À vérifier] RGPD art. 13. Les personnes sont-elles au courant ? Elles doivent savoir quels types de destinataires reçoivent leurs données (articles 13 et 14). Vérifiez si votre déclaration de confidentialité mentionne les outils d’IA.
+- [S’applique] RGPD art. 28. Y a-t-il un contrat de sous-traitance ? Obligatoire si une entreprise traite des données personnelles pour vous. Les comptes gratuits et personnels n’en comportent normalement pas.
+- [À vérifier] RGPD art. 44. Les données quittent-elles l’UE ? Beaucoup de fournisseurs d’IA sont établis aux États-Unis ou y utilisent des serveurs. Il faut alors un mécanisme de transfert valable, selon le chapitre V (articles 44 à 49).
+- [À vérifier] RGPD art. 35. Faut-il une analyse d’impact (AIPD) ? Sans doute, si cela devient une habitude : une nouvelle technologie combinée à des données sensibles ou à l’évaluation de personnes est un cas typique. Posez la question à votre DPO.
+- [À vérifier] RGPD art. 33. Et si vous l’avez déjà collé ? Il peut s’agir d’une violation de données. Prévenez tout de suite votre DPO ou votre responsable : à partir du moment où votre organisation est au courant, elle a 72 heures pour le notifier à l’autorité de contrôle, sauf si un risque pour les personnes est peu probable.
+
+AI ACT
+- [S’applique] AI Act art. 2(10). L’AI Act s’applique-t-il à vous ? Oui. Utiliser l’IA à titre professionnel fait de votre organisation un « déployeur » (article 3, point 4). La loi regarde à quoi sert l’IA. Elle n’interdit pas de coller certains mots. (En vigueur depuis le 2 février 2025, par étapes)
+- [À vérifier] AI Act art. 4. Votre organisation favorise-t-elle la maîtrise de l’IA ? Les organisations doivent prendre des mesures pour favoriser la maîtrise de l’IA par leur personnel. Réfléchir avant de coller en est un bon exemple. (En vigueur depuis le 2 février 2025, reformulé le 27 juillet 2026)
+
+Informations générales pour sensibiliser, pas un avis juridique. « Rien trouvé » ne veut pas dire « sans danger ».

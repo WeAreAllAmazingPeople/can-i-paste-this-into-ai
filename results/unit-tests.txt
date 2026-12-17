@@ -1,260 +1,308 @@
 
-> can-i-paste-this-into-ai@0.5.1 test
+> can-i-paste-this-into-ai@0.6.0 test
 > node --test test/unit.test.mjs
 
 TAP version 13
 # Subtest: finds structured identifiers
 ok 1 - finds structured identifiers
   ---
-  duration_ms: 39.013636
+  duration_ms: 47.895933
   type: 'test'
   ...
 # Subtest: rejects numbers with a wrong checksum
 ok 2 - rejects numbers with a wrong checksum
   ---
-  duration_ms: 1.201007
+  duration_ms: 1.107836
   type: 'test'
   ...
 # Subtest: finds addresses in Dutch and French
 ok 3 - finds addresses in Dutch and French
   ---
-  duration_ms: 0.402807
+  duration_ms: 1.803917
   type: 'test'
   ...
 # Subtest: finds names next to a relation or title
 ok 4 - finds names next to a relation or title
   ---
-  duration_ms: 0.145233
+  duration_ms: 0.180681
   type: 'test'
   ...
 # Subtest: finds secrets
 ok 5 - finds secrets
   ---
-  duration_ms: 0.307424
+  duration_ms: 0.351738
   type: 'test'
   ...
 # Subtest: leaves ordinary text alone
 ok 6 - leaves ordinary text alone
   ---
-  duration_ms: 0.301087
+  duration_ms: 0.28905
   type: 'test'
   ...
 # Subtest: treats info@ as a general mailbox, not a person
 ok 7 - treats info@ as a general mailbox, not a person
   ---
-  duration_ms: 0.096336
+  duration_ms: 0.105944
   type: 'test'
   ...
 # Subtest: repairs or drops weak Rampart spans
 ok 8 - repairs or drops weak Rampart spans
   ---
-  duration_ms: 2.113687
+  duration_ms: 1.517406
   type: 'test'
   ...
 # Subtest: groups word pieces from the original Rampart
 ok 9 - groups word pieces from the original Rampart
   ---
-  duration_ms: 2.9585
+  duration_ms: 3.284287
   type: 'test'
   ...
 # Subtest: drops weak hits from the original Rampart
 ok 10 - drops weak hits from the original Rampart
   ---
-  duration_ms: 0.458779
+  duration_ms: 0.464731
   type: 'test'
   ...
 # Subtest: three finders that agree give one finding, the widest
 ok 11 - three finders that agree give one finding, the widest
   ---
-  duration_ms: 1.662523
+  duration_ms: 1.626475
   type: 'test'
   ...
 # Subtest: the list finds first names, with or without a surname
 ok 12 - the list finds first names, with or without a surname
   ---
-  duration_ms: 6.718947
+  duration_ms: 6.882677
   type: 'test'
   ...
 # Subtest: names that are also words need context
 ok 13 - names that are also words need context
   ---
-  duration_ms: 3.113398
+  duration_ms: 3.256061
   type: 'test'
   ...
 # Subtest: leaves streets, saints, brands and the AI called Claude alone
 ok 14 - leaves streets, saints, brands and the AI called Claude alone
   ---
-  duration_ms: 0.333017
+  duration_ms: 0.30964
   type: 'test'
   ...
 # Subtest: a known surname or first name on its own counts too
 ok 15 - a known surname or first name on its own counts too
   ---
-  duration_ms: 1.97525
+  duration_ms: 1.934584
   type: 'test'
   ...
 # Subtest: cleanup also replaces the age and the class of a child
 ok 16 - cleanup also replaces the age and the class of a child
   ---
-  duration_ms: 0.506306
+  duration_ms: 0.526975
   type: 'test'
   ...
 # Subtest: drops places, companies and ordinary words that a model took for a name
 ok 17 - drops places, companies and ordinary words that a model took for a name
   ---
-  duration_ms: 0.415155
+  duration_ms: 0.493052
   type: 'test'
   ...
 # Subtest: cleanup gives the same value the same placeholder
 ok 18 - cleanup gives the same value the same placeholder
   ---
-  duration_ms: 0.204752
+  duration_ms: 0.230768
   type: 'test'
   ...
 # Subtest: verdict 0: nothing found
 ok 19 - verdict 0: nothing found
   ---
-  duration_ms: 2.326615
+  duration_ms: 3.022519
   type: 'test'
   ...
 # Subtest: verdict 1: conditions with an approved account
 ok 20 - verdict 1: conditions with an approved account
   ---
-  duration_ms: 1.162554
+  duration_ms: 1.512925
   type: 'test'
   ...
 # Subtest: verdict 2: clean up first in a free account
 ok 21 - verdict 2: clean up first in a free account
   ---
-  duration_ms: 0.152527
+  duration_ms: 0.138695
   type: 'test'
   ...
 # Subtest: verdict 3: confidential text in a free account, even after cleanup
 ok 22 - verdict 3: confidential text in a free account, even after cleanup
   ---
-  duration_ms: 0.282376
+  duration_ms: 0.275344
   type: 'test'
   ...
 # Subtest: verdict 3: banned uses, whatever the tool
 ok 23 - verdict 3: banned uses, whatever the tool
   ---
-  duration_ms: 0.532967
+  duration_ms: 0.584728
   type: 'test'
   ...
 # Subtest: secrets: clean up in any online tool, conditions on device
 ok 24 - secrets: clean up in any online tool, conditions on device
   ---
-  duration_ms: 0.260956
+  duration_ms: 0.225615
   type: 'test'
   ...
 # Subtest: health plus identifier drops from 2 to 1 after cleanup
 ok 25 - health plus identifier drops from 2 to 1 after cleanup
   ---
-  duration_ms: 0.440123
+  duration_ms: 0.638382
   type: 'test'
   ...
 # Subtest: AI Act dates switch from future to in force
 ok 26 - AI Act dates switch from future to in force
   ---
-  duration_ms: 0.237
+  duration_ms: 0.247514
   type: 'test'
   ...
 # Subtest: every combination of answers gives a complete report
 ok 27 - every combination of answers gives a complete report
   ---
-  duration_ms: 352.513023
+  duration_ms: 453.839742
   type: 'test'
   ...
 # Subtest: cleanup never makes the verdict stricter
 ok 28 - cleanup never makes the verdict stricter
   ---
-  duration_ms: 97.659064
+  duration_ms: 127.123687
   type: 'test'
   ...
 # Subtest: language guess, and Nano never gets Dutch paragraphs
 ok 29 - language guess, and Nano never gets Dutch paragraphs
   ---
-  duration_ms: 0.507512
+  duration_ms: 0.546576
   type: 'test'
   ...
 # Subtest: recognises that a text is about a child
 ok 30 - recognises that a text is about a child
   ---
-  duration_ms: 27.273791
+  duration_ms: 32.922549
   type: 'test'
   ...
 # Subtest: does not take other numbers and words for a child
 ok 31 - does not take other numbers and words for a child
   ---
-  duration_ms: 2.559119
+  duration_ms: 3.353727
   type: 'test'
   ...
 # Subtest: under 18: stricter in private use, clearer at work, and gone again after cleanup
 ok 32 - under 18: stricter in private use, clearer at work, and gone again after cleanup
   ---
-  duration_ms: 0.511126
+  duration_ms: 0.653523
   type: 'test'
   ...
 # Subtest: under 18: only counts when other people can be in the text, and the own answer wins
 ok 33 - under 18: only counts when other people can be in the text, and the own answer wins
   ---
-  duration_ms: 0.191462
+  duration_ms: 0.267343
   type: 'test'
   ...
 # Subtest: intimate images of a minor: consent is never offered as a way out
 ok 34 - intimate images of a minor: consent is never offered as a way out
   ---
-  duration_ms: 0.188651
+  duration_ms: 0.240296
   type: 'test'
   ...
 # Subtest: English and Dutch have exactly the same texts
 ok 35 - English and Dutch have exactly the same texts
   ---
-  duration_ms: 0.630585
+  duration_ms: 0.87943
+  type: 'test'
+  ...
+# Subtest: English and French have exactly the same texts
+ok 36 - English and French have exactly the same texts
+  ---
+  duration_ms: 0.542151
   type: 'test'
   ...
 # Subtest: every label and placeholder the finders can give has a Dutch word
-ok 36 - every label and placeholder the finders can give has a Dutch word
+ok 37 - every label and placeholder the finders can give has a Dutch word
   ---
-  duration_ms: 1.501539
+  duration_ms: 1.493844
+  type: 'test'
+  ...
+# Subtest: every label and placeholder the finders can give has a French word
+ok 38 - every label and placeholder the finders can give has a French word
+  ---
+  duration_ms: 0.341633
   type: 'test'
   ...
 # Subtest: every combination of answers gives the same verdict in Dutch, fully in Dutch
-ok 37 - every combination of answers gives the same verdict in Dutch, fully in Dutch
+ok 39 - every combination of answers gives the same verdict in Dutch, fully in Dutch
   ---
-  duration_ms: 874.258337
+  duration_ms: 1077.880028
+  type: 'test'
+  ...
+# Subtest: every combination of answers gives the same verdict in French, fully in French
+ok 40 - every combination of answers gives the same verdict in French, fully in French
+  ---
+  duration_ms: 1229.115922
   type: 'test'
   ...
 # Subtest: no English left in the fixed Dutch texts
-ok 38 - no English left in the fixed Dutch texts
+ok 41 - no English left in the fixed Dutch texts
   ---
-  duration_ms: 0.628476
+  duration_ms: 0.830587
+  type: 'test'
+  ...
+# Subtest: no English left in the fixed French texts
+ok 42 - no English left in the fixed French texts
+  ---
+  duration_ms: 0.339898
   type: 'test'
   ...
 # Subtest: language: link, then saved choice, then the browser, then English
-ok 39 - language: link, then saved choice, then the browser, then English
+ok 43 - language: link, then saved choice, then the browser, then English
   ---
-  duration_ms: 0.365688
+  duration_ms: 0.426553
   type: 'test'
   ...
 # Subtest: Dutch placeholders are used in the cleaned-up copy, and are not found again
-ok 40 - Dutch placeholders are used in the cleaned-up copy, and are not found again
+ok 44 - Dutch placeholders are used in the cleaned-up copy, and are not found again
   ---
-  duration_ms: 3.231208
+  duration_ms: 3.647306
   type: 'test'
   ...
-# Subtest: examples give the same findings in both languages
-ok 41 - examples give the same findings in both languages
+# Subtest: examples give the same findings in all languages
+ok 45 - examples give the same findings in all languages
   ---
-  duration_ms: 1.673831
+  duration_ms: 10.254661
   type: 'test'
   ...
-1..41
-# tests 41
+# Subtest: French placeholders are used in the cleaned-up copy, and are not found again
+ok 46 - French placeholders are used in the cleaned-up copy, and are not found again
+  ---
+  duration_ms: 0.682355
+  type: 'test'
+  ...
+# Subtest: finds French addresses, health words, ages and classes, and leaves look-alikes alone
+ok 47 - finds French addresses, health words, ages and classes, and leaves look-alikes alone
+  ---
+  duration_ms: 1.217167
+  type: 'test'
+  ...
+# Subtest: a French job application is recognised as such
+ok 48 - a French job application is recognised as such
+  ---
+  duration_ms: 1.540563
+  type: 'test'
+  ...
+# Subtest: trims loose words the models put in front of a French street name
+ok 49 - trims loose words the models put in front of a French street name
+  ---
+  duration_ms: 0.75253
+  type: 'test'
+  ...
+1..49
+# tests 49
 # suites 0
-# pass 41
+# pass 49
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 1549.139548
+# duration_ms 3162.40421

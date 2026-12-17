@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 {{csp}}
 <title>{{title}}</title>
-<meta name="claude:search" content="A pre-paste checker for AI chatbots. Paste a text, answer up to six short questions, and get a colour-coded verdict with reasons, GDPR and EU AI Act references, and what to fix. Runs in the browser with pattern rules and a small local model. Navy page with a teal, yellow, orange and red verdict band. In English and Dutch. Also: PII checker, AI privacy check, DLP check, traffic light for AI.">
+<meta name="claude:search" content="A pre-paste checker for AI chatbots. Paste a text, answer up to six short questions, and get a colour-coded verdict with reasons, GDPR and EU AI Act references, and what to fix. Runs in the browser with pattern rules and a small local model. Navy page with a teal, yellow, orange and red verdict band. In English, Dutch and French. Also: PII checker, AI privacy check, DLP check, traffic light for AI.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 {{fonts}}
@@ -43,7 +43,7 @@ fieldset{border:0;margin:0 0 18px;padding:0}.opts{display:flex;flex-wrap:wrap;ga
 @media(max-width:820px){.work{grid-template-columns:minmax(0,1fr)}#text{min-height:210px}}
 </style>
 <header id="top" class="band">
- <div id="lang" role="group" aria-label="Language / Taal"><button type="button" data-lang="nl" lang="nl">Nederlands</button><button type="button" data-lang="en" lang="en">English</button></div>
+ <div id="lang" role="group" aria-label="Taal / Langue / Language"><button type="button" data-lang="nl" lang="nl">Nederlands</button><button type="button" data-lang="fr" lang="fr">Français</button><button type="button" data-lang="en" lang="en">English</button></div>
  <h1 data-t="title"></h1>
  <p class="sub" data-t="sub"></p>
  <div class="work">
@@ -80,7 +80,7 @@ fieldset{border:0;margin:0 0 18px;padding:0}.opts{display:flex;flex-wrap:wrap;ga
 .mx td{border-radius:8px;text-align:center;font-weight:700;color:var(--navy);padding:8px 4px;height:52px;width:32%;line-height:1.15}
 .mx td[data-l=clear]{background:var(--clear)}.mx td[data-l=cond]{background:var(--cond)}.mx td[data-l=clean]{background:var(--clean)}.mx td[data-l=stop]{background:var(--stop)}.mx tr.on th{color:#fff;font-weight:700}.mx td.now{box-shadow:inset 0 0 0 3px var(--navy),0 0 0 2px #fff}
 .mx p{font-size:14px;color:var(--pale);margin-top:10px}
-@media(max-width:820px){.vg{grid-template-columns:minmax(0,1fr)}}@media(max-width:380px){.mx{padding:12px}.mx table{font-size:12px}.mx td{padding:8px 2px}}
+@media(max-width:820px){.vg{grid-template-columns:minmax(0,1fr)}}@media(max-width:380px){#lang button{padding:6px 10px}.mx{padding:12px}.mx table{font-size:12px}.mx td{padding:8px 2px}}
 #bar{position:fixed;inset:auto 0 0 0;z-index:5;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px max(16px,4vw) calc(13px + env(safe-area-inset-bottom,0px));color:var(--navy);text-decoration:none;font-weight:700;background:var(--clear);box-shadow:0 -1px 0 #0b143340}
 #bar[data-l=cond]{background:var(--cond)}#bar[data-l=clean]{background:var(--clean)}#bar[data-l=stop]{background:var(--stop)}#bar span{font-weight:500;text-decoration:underline;flex:none}
 </style>

@@ -1,6 +1,6 @@
 # Can I paste this into AI?
 
-A page that tells you whether a text can go into an AI tool, why, and whether it needs a cleanup first. Everything runs in the browser. In English and Dutch.
+A page that tells you whether a text can go into an AI tool, why, and whether it needs a cleanup first. Everything runs in the browser. In English, Dutch and French.
 
 **Try it:** https://weareallamazingpeople.github.io/can-i-paste-this-into-ai/
 
@@ -37,7 +37,7 @@ cd research && npm install && npm run names && npm run measure   # optional; run
 
 To add a name: put it in `research/names-extra.mjs`, then run `npm run names` in `research/`.
 
-Where to look: patterns and word lists are in `src/detect.js`, verdicts in `src/rules.js`, all texts in `src/lang/en.js` and `src/lang/nl.js`, layout in `src/page.html`.
+Where to look: patterns and word lists are in `src/detect.js`, verdicts in `src/rules.js`, all texts in `src/lang/` (one file per language), layout in `src/page.html`.
 
 ## Publish
 

@@ -86,7 +86,7 @@ function render(){
   const uniq=[...new Map(F.map(f=>[key(f),f])).values()];
   $('foundh').textContent=U.found(uniq.length);
   let h='',p=0;for(const f of F){h+=esc(s.text.slice(p,f.start))+`<mark data-c="${f.cat}" title="${esc(label(f))}">${esc(s.text.slice(f.start,f.end))}</mark>`;p=f.end}$('marked').innerHTML=h+esc(s.text.slice(p));
-  $('flist').innerHTML=uniq.map(f=>`<div class="f"><div><div class="v"><mark data-c="${f.cat}">${esc(f.value.length>70?f.value.slice(0,67)+'…':f.value)}</mark></div><div class="m">${esc(label(f))}${f.note?`: ${esc(f.note)}`:''}, ${U.seenBy} ${U.src[f.source]}</div></div><button class="lnk" type="button" data-k="${esc(key(f))}">${U.notIssue}</button></div>`).join('')||`<p>${U.noFind}</p>`;
+  $('flist').innerHTML=uniq.map(f=>`<div class="f"><div><div class="v"><mark data-c="${f.cat}">${esc(f.value.length>70?f.value.slice(0,67)+'…':f.value)}</mark></div><div class="m">${esc(label(f))}${f.note?T.colon+esc(f.note):''}, ${U.seenBy} ${U.src[f.source]}</div></div><button class="lnk" type="button" data-k="${esc(key(f))}">${U.notIssue}</button></div>`).join('')||`<p>${U.noFind}</p>`;
   $('restore').hidden=!ignored.size;
   // law
   const n=res.gdpr.filter(g=>g.st===2).length;
@@ -106,11 +106,11 @@ $('copyclean').addEventListener('click',e=>copy(e.currentTarget,last.cleanText,T
 $('copyrep').addEventListener('click',e=>copy(e.currentTarget,report(),T.ui.copiedRep));
 function report(){ // never contains the pasted text or the values found
   const {res,F,matrix}=last,W=T.report,N=T.levels,ST=T.ui.status,c={};F.forEach(f=>c[label(f)]=(c[label(f)]||0)+1);
-  return [W.title,`${W.answer}: ${N[res.level].name}`,`${W.date}: ${new Date().toLocaleDateString(T.locale,{day:'numeric',month:'long',year:'numeric'})}`,...($('pend').hidden?[]:[`${W.note}: ${$('pend').textContent}`]),'',
-   W.answers,`${W.tool}: ${T.tools[A.tool]}`,`${W.role}: ${T.roles[A.role]}`,`${W.purpose}: ${T.purposes[A.purpose]}`,`${W.who}: ${T.who[A.who]}`,...(last.asks?[`${W.minor}: ${T.minor[last.ctx.minor]}${last.ctx.minorAuto&&last.hint?` (${W.auto})`:''}`]:[]),`${W.conf}: ${T.conf[A.conf]}`,'',
-   W.found,...(Object.keys(c).length?Object.entries(c).map(([k,v])=>`- ${k}: ${v}`):[`- ${W.nothing}`]),'',
-   W.why,...(res.issues.length?res.issues.flatMap(i=>[`- [${i.level?N[i.level].short:T.ui.good}] ${i.title}`,`  ${i.why}`,`  ${W.act}: ${i.act}`,`  ${W.see}: ${i.law.map(l=>l.t).join('; ')}`]):[`- ${W.norule}`]),'',
-   W.matrix,...matrix.map(([t,a,b])=>`- ${T.toolShort[t]}: ${N[a].short} / ${N[b].short}`),'',
+  return [W.title,`${W.answer}${T.colon}${N[res.level].name}`,`${W.date}${T.colon}${new Date().toLocaleDateString(T.locale,{day:'numeric',month:'long',year:'numeric'})}`,...($('pend').hidden?[]:[`${W.note}${T.colon}${$('pend').textContent}`]),'',
+   W.answers,`${W.tool}${T.colon}${T.tools[A.tool]}`,`${W.role}${T.colon}${T.roles[A.role]}`,`${W.purpose}${T.colon}${T.purposes[A.purpose]}`,`${W.who}${T.colon}${T.who[A.who]}`,...(last.asks?[`${W.minor}${T.colon}${T.minor[last.ctx.minor]}${last.ctx.minorAuto&&last.hint?` (${W.auto})`:''}`]:[]),`${W.conf}${T.colon}${T.conf[A.conf]}`,'',
+   W.found,...(Object.keys(c).length?Object.entries(c).map(([k,v])=>`- ${k}${T.colon}${v}`):[`- ${W.nothing}`]),'',
+   W.why,...(res.issues.length?res.issues.flatMap(i=>[`- [${i.level?N[i.level].short:T.ui.good}] ${i.title}`,`  ${i.why}`,`  ${W.act}${T.colon}${i.act}`,`  ${W.see}${T.colon}${i.law.map(l=>l.t).join('; ')}`]):[`- ${W.norule}`]),'',
+   W.matrix,...matrix.map(([t,a,b])=>`- ${T.toolShort[t]}${T.colon}${N[a].short} / ${N[b].short}`),'',
    W.gdpr,...res.gdpr.filter(g=>g.st).map(g=>`- [${ST[g.st]}] ${g.ref.t}. ${g.q} ${g.a}`),'',
    W.ai,...res.ai.filter(g=>g.st).map(g=>`- [${ST[g.st]}] ${g.ref.t}. ${g.q} ${g.a} (${g.when})`),'',
    W.end].join('\n')}
@@ -173,7 +173,7 @@ function onRead(m){ // only messages about the current text get here
 // ---------- Gemini Nano (optional)
 let nBusy=false;
 async function nanoUI(){
-  if(nBusy)return;const b=$('ngo'),t=$('text').value,me=run,a=await Nano.status();if(me!==run)return;
+  if(nBusy)return;const b=$('ngo'),t=$('text').value,me=run,a=await Nano.status(Nano.OUT[T.code]);if(me!==run)return;
   b.hidden=true;b.disabled=false;ngo='ngo';b.textContent=T.ui.ngo;
   if(a==='missing'||a==='unavailable'){setN(window.self===window.top?'none':'framed');return}
   if(nanoNote){setN(...nanoNote);return}
@@ -183,7 +183,7 @@ async function nanoUI(){
   if(a!=='available')b.textContent=T.ui[ngo='ngoGet'];b.hidden=false;
 }
 $('ngo').addEventListener('click',async()=>{const me=run,t=$('text').value;nBusy=true;$('ngo').disabled=true;setN('reading');
-  try{const r=await Nano.read(t,p=>{if(p<1)setN('pct',Math.round(p*100));else setN('reading')});
+  try{const r=await Nano.read(t,p=>{if(p<1)setN('pct',Math.round(p*100));else setN('reading')},Nano.OUT[T.code]);
     if(me===run){nanoSpans=r.spans;nanoNote=['done',r.spans.length,r.skipped];render()}}
   catch(e){console.warn(e);nanoNote=['error']}
   nBusy=false;nanoUI()});

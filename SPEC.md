@@ -1,6 +1,6 @@
 # SPEC: Can I paste this into AI?
 
-Version 0.5.1, 17 December 2026. Describes the code in this package as it is. Section 11 lists where it falls short.
+Version 0.6.0, 17 December 2026. Describes the code in this package as it is. Section 11 lists where it falls short.
 
 ## 1. Purpose
 
@@ -30,7 +30,7 @@ Someone is about to paste a text into an AI tool. The page answers: can I, why, 
 | P5 | The user can overrule any finding and undo that. |
 | P6 | Without any model, the page still works. |
 | P7 | While names may still be missing, the verdict says so. |
-| P8 | The language never changes the verdict. Both languages use the same rules. |
+| P8 | The language never changes the verdict. All languages use the same rules. |
 
 ## 3. How it works
 
@@ -47,7 +47,7 @@ your answers ──────────────────────�
 | `src/detect.js` | Patterns, checksums, word lists, merging, cleanup, language guess |
 | `src/names.js` | Generated lists: first names, and words that are almost never a person |
 | `src/rules.js` | Decides the verdict and which texts apply |
-| `src/lang/en.js`, `src/lang/nl.js` | Every text in English and Dutch, including the legal text and the links to the law |
+| `src/lang/en.js`, `nl.js`, `fr.js` | Every text in English, Dutch and French, including the legal text and the links to the law |
 | `src/lang/index.js` | Picks the language |
 | `src/rampart.js` | Background worker that runs both Rampart models |
 | `src/rampart-original.js` | Runs the original Rampart on the same runtime and tokenizer as Edge |
@@ -221,16 +221,16 @@ Every matching rule adds a reason with its own level. The highest level is the v
 
 ### Languages
 
-The page exists in English and Dutch. It picks the first of these that gives a language it has:
+The page exists in English, Dutch and French. It picks the first of these that gives a language it has:
 
-1. `?lang=nl` or `?lang=en` in the link
+1. `?lang=nl`, `?lang=fr` or `?lang=en` in the link
 2. The language the user picked earlier in this browser
 3. The languages set in the browser, in order
 4. English
 
 The switch is at the top of the page. It keeps the text, the answers and the findings marked as "Not an issue". An example is replaced by the same example in the other language. The choice is saved in the browser, and is the only thing the page stores.
 
-The Dutch page links to the Dutch text of the GDPR and the AI Act. The copied report and the placeholders follow the language of the page, for example `[NAAM_1]`. The language of the page has nothing to do with the language of the pasted text: both pages read Dutch, French, English and German.
+The Dutch and French pages link to the law texts in their own language. The copied report and the placeholders follow the language of the page, for example `[NAAM_1]` or `[NOM_1]`. The language of the page has nothing to do with the language of the pasted text: every page reads Dutch, French, English and German.
 
 ## 8. Legal references
 
@@ -281,13 +281,13 @@ The version is accepted when all of this holds. Output is in `results/`.
 |---|---|
 | Word pieces are grouped into the right names and addresses | `npm test` |
 | All 11,232 tested combinations of text and answers give a complete report | `npm test` |
-| The same 11,232 combinations give the same verdict in Dutch, without English words | `npm test` |
-| Both languages have exactly the same texts, and every finding has a Dutch name | `npm test` |
+| The same 11,232 combinations give the same verdict in Dutch and French, without English words | `npm test` |
+| All languages have exactly the same texts, and every finding has a Dutch and a French name | `npm test` |
 | Language detection, the switch, and what it keeps | `npm test`, `npm run test:browser` |
 | Cleanup never makes a verdict stricter in the tested text | `npm test` |
 | Texts about children are recognised, look-alikes are not | `npm test` |
 | The question about minors appears, fills itself in and follows the user's answer | `npm run test:browser` |
-| The seven examples give the expected verdict in both versions and both languages | `npm run test:browser` |
+| The seven examples give the expected verdict in both versions and all three languages | `npm run test:browser` |
 | A lone first name is found by the list, before the models are needed | `npm run test:browser` |
 | Streets, brands, places and the AI called Claude are left alone | `npm test` |
 | A name the first version missed is now found | `npm run test:browser` |
@@ -295,7 +295,7 @@ The version is accepted when all of this holds. Output is in `results/`.
 | A 60,000-character text never freezes the page for over 0.5 s | `npm run test:browser` |
 | Neither version can send anything to another site | `npm run test:browser` |
 | The copied report contains none of the values checked | `npm run test:browser` |
-| No sideways scrolling at 390 px, light and dark, and in Dutch also at 320 px | `npm run test:browser` |
+| No sideways scrolling at 390 px, light and dark, and in Dutch and French also at 320 px | `npm run test:browser` |
 | Gemini Nano rules, with a **simulated** model | `npm run test:browser` |
 
 Not covered: a real Gemini Nano, other browsers, real phones, screen readers, and legal review.
@@ -345,9 +345,11 @@ These scores flatter: common names are on the list by design. On the first run v
 | Unlabelled secrets are missed | Only the user knows |
 | A child is missed when no word, age or date shows it | "Noah maakt zijn huiswerk niet". That is why the page asks |
 | Words like "leerling" also cover adults | The user can answer "No" |
-| The page is in English and Dutch only | French and German texts are checked, but the report is not in those languages |
-| Some parts stay in English | The reasons Gemini Nano gives, the licence texts, and the explanation of the law on the Belgian national number |
-| The Dutch legal text was not read by a lawyer either | It follows the terms of the official Dutch versions |
+| The page is not in German | German texts are checked, but the report is not in German |
+| Some parts stay in English | The licence texts, and the explanation of the law on the Belgian national number |
+| Gemini Nano explains in English on the Dutch page | The model can't write Dutch. On the French page it is asked for French, which was tested only with a simulated model |
+| The Dutch and French legal texts were not read by a lawyer either | They follow the terms of the official versions |
+| The French was not read by a native speaker | |
 
 ## 12. Open decisions
 
@@ -355,7 +357,7 @@ These scores flatter: common names are on the list by design. On the first run v
 2. Should a valid identity or bank number always give at least "on conditions"?
 3. Who reviews the legal text, and how often?
 4. Add the organisation's own policy as rules, such as a list of approved tools?
-5. A French version of the page? It takes one more file in `src/lang/` and a line in `src/lang/index.js`.
+5. A German version of the page? It takes one more file in `src/lang/`, a line in `src/lang/index.js` and a button in `src/page.html`.
 6. Accept changes from others on GitHub, and who reviews them?
 7. Keep Edge? It costs about 2 MB and adds little. The name list now also gives an instant first answer.
 
@@ -367,6 +369,7 @@ Code: MIT. Texts: CC BY 4.0. Both © 2026 Amazing People. Parts made by others k
 
 | Version | What changed |
 |---|---|
+| 0.6.0 | Page in French; French health words, addresses, ages, classes and business terms added to the rules; Gemini Nano explains in French on the French page |
 | 0.5.1 | Corrected the Dutch sentence about the makers of the parts used |
 | 0.5.0 | Page in English and Dutch, with language detection and a switch; all texts moved to `src/lang/` |
 | 0.4.0 | Question "Is anyone in it under 18?"; recognises ages, classes and children's dates of birth; a known first name on its own now counts too |

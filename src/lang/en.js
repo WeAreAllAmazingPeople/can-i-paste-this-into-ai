@@ -1,7 +1,7 @@
 // English texts. src/lang/nl.js has the same keys; the tests compare both.
 const x=s=>s;
 export default {
- code:'en',locale:'en-GB',and:' and ',
+ code:'en',locale:'en-GB',and:' and ',colon:': ',
  lc:s=>/^(?:IBAN|IP|API|GPS|Belgian|Dutch|French|Gemini)/.test(s)?s:s[0].toLowerCase()+s.slice(1),
  url:{g:n=>`https://gdpr-info.eu/art-${n}-gdpr/`,rec:n=>`https://gdpr-info.eu/recitals/no-${n}/`,a:n=>`https://artificialintelligenceact.eu/article/${n}/`,annex3:'https://artificialintelligenceact.eu/annex/3/',
   omni:'https://eur-lex.europa.eu/eli/reg/2026/1744/oj',ts:'https://eur-lex.europa.eu/eli/dir/2016/943/oj',cr:'https://eur-lex.europa.eu/eli/dir/2001/29/oj',mdr:'https://eur-lex.europa.eu/eli/reg/2017/745/oj',nn:'https://www.claeysengels.be/en-gb/node/140'},

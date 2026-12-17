@@ -16,6 +16,7 @@ The owner asked, in this order:
 8. Put it on GitHub: MIT for the code, CC BY 4.0 for the texts, credit to Amazing People, licences of others covered, ready for GitHub Pages.
 9. Add the question "Is anyone in it under 18?".
 10. Make the page available in English and Dutch, with language detection and a switch.
+11. Add French, because Gemini Nano supports it too.
 
 Point 3 arrived during the build and made "Clean it up first" one of the four verdicts.
 
@@ -32,6 +33,7 @@ Point 3 arrived during the build and made "Clean it up first" one of the four ve
 9. **Version 0.3.1.** Checked the licence of every part at its source, added the missing texts, and prepared the page for GitHub Pages.
 10. **Version 0.4.** Tested first what the tool did with texts about children. It only noticed words such as "leerling", not ages. Added the question, and patterns that suggest the answer.
 11. **Version 0.5.** Moved every text out of the code into one file per language. Then compared the old and new English output over 59,904 combinations, to be sure nothing had changed. The Dutch was written as Dutch, with the terms of the official law texts.
+12. **Version 0.6.** Added French. The French examples showed that the rules missed words such as "diabète" and addresses such as "Rue de Bruxelles 14". Added those, then compared old and new on 120,000 Wikipedia sentences to find false alarms. That led to two terms being narrowed.
 
 ## Decisions
 
@@ -117,8 +119,8 @@ Most of this came from summaries of web pages and law firm articles, not from a 
 ## Next steps
 
 1. Test on a few dozen real, harmless texts from work.
-2. Have a DPO or lawyer read `src/lang/nl.js` and `src/lang/en.js`, which hold all legal text.
-3. Have a colleague read the Dutch page once for tone.
+2. Have a DPO or lawyer read the files in `src/lang/`, which hold all legal text.
+3. Have a Dutch speaker and a French speaker read their page once for tone.
 4. Try Gemini Nano once on a suitable computer.
 5. Collect wrong hits and misses from a few colleagues, and add them to `test/unit.test.mjs`.
 
