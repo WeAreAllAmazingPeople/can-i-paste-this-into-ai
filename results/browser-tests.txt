@@ -1,5 +1,5 @@
 
-> can-i-paste-this-into-ai@0.6.1 test:browser
+> can-i-paste-this-into-ai@0.6.2 test:browser
 > node test/browser.mjs
 
 ok   online: both Rampart models load and read the text
@@ -34,7 +34,7 @@ ok   offline: a newer text cancels the old one
 ok   offline: the name list finds a lone first name
 ok   offline: places, companies and Claude are not taken for people, real names are
 ok   offline: finds a plain name the first version missed
-     took 37.6 s, longest freeze 126 ms
+     took 34.0 s, longest freeze 118 ms
 ok   offline: a 60,000-character text is read, and the page never freezes for over half a second
 ok   offline: the page cannot send anything to another site
 ok   offline: the question about minors appears, fills itself in, and follows the own answer

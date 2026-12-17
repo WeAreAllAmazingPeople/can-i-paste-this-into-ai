@@ -1,6 +1,6 @@
 # SPEC: Can I paste this into AI?
 
-Version 0.6.1, 17 December 2026. Describes the code in this package as it is. Section 11 lists where it falls short.
+Version 0.6.2, 17 December 2026. Describes the code in this package as it is. Section 11 lists where it falls short.
 
 ## 1. Purpose
 
@@ -63,14 +63,14 @@ A **finding** has a start, end, value, type, category, label, source (`rules`, `
 
 | Question | Answers |
 |---|---|
-| What kind of AI account are you using? | Free or personal account; not sure; account approved by my organisation; no account: AI on my own device |
+| What kind of AI account are you using? | Free or personal account; account approved by my organisation; no account: AI on my own device; not sure |
 | Work or private? | Work or study; private life |
 | What do you want the AI to do? | 13 purposes: 5 everyday uses, 5 kinds of decision about people, 3 sensitive uses |
 | Who is the text about? | No real people; only me; other people; not sure |
 | Is anyone in it under 18? | No; yes; not sure. Only shown with "other people", "not sure" or the purpose "intimate images" |
 | Is it confidential? | No; yes; not sure |
 
-"Open tool" below means the first two answers to question 1. "Not sure" about who counts as "other people" once an identifier is found.
+"Open tool" below means "Free or personal account" or "Not sure" at question 1. "Not sure" about who counts as "other people" once an identifier is found.
 
 After "Clear", or when pasting over an example, purpose returns to everyday writing, and "who", "under 18" and "confidential" go to "not sure".
 
@@ -369,6 +369,7 @@ Code: MIT. Texts: CC BY 4.0. Both © 2026 Amazing People. Parts made by others k
 
 | Version | What changed |
 |---|---|
+| 0.6.2 | "Not sure" is now the last answer to the first question too |
 | 0.6.1 | Shorter subtitle; the first question now asks for the kind of AI account; clearer answers and buttons ("Clear example", "Ignore", "Original") |
 | 0.6.0 | Page in French; French health words, addresses, ages, classes and business terms added to the rules; Gemini Nano explains in French on the French page |
 | 0.5.1 | Corrected the Dutch sentence about the makers of the parts used |

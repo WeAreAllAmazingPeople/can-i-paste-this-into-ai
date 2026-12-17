@@ -38,9 +38,9 @@ WHY
 
 SAME TEXT, OTHER TOOL (original / cleaned up)
 - Free or personal account: Clean up first / On conditions
-- Unsure: Clean up first / On conditions
 - Approved work account: Clean up first / On conditions
 - Local AI: On conditions / On conditions
+- Unsure: Clean up first / On conditions
 
 GDPR
 - [Applies] GDPR Art. 2(2)(c). Does the GDPR apply to you? Yes. You handle information about real people for work or study.

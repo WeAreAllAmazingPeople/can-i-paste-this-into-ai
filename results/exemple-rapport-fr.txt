@@ -38,9 +38,9 @@ POURQUOI
 
 MÊME TEXTE, AUTRE OUTIL (original / nettoyé)
 - Compte gratuit ou personnel : À nettoyer / Sous conditions
-- Je ne sais pas : À nettoyer / Sous conditions
 - Compte pro approuvé : À nettoyer / Sous conditions
 - IA locale : Sous conditions / Sous conditions
+- Je ne sais pas : À nettoyer / Sous conditions
 
 RGPD
 - [S’applique] RGPD art. 2(2)(c). Le RGPD s’applique-t-il à vous ? Oui. Vous traitez des informations sur des personnes réelles pour votre travail ou vos études.
