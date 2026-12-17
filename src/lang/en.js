@@ -116,9 +116,9 @@ Strikt vertrouwelijk. In het tweede kwartaal van 2027 ronden we de overname af v
 Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk niet. We willen graag samen een gesprek plannen.`},
   {n:'Harmless question',t:`Explain how photosynthesis works to a ten-year-old, in five sentences and with one fun comparison.`}],
  page:{
-  title:'Can I paste this into AI?',sub:'Find out before you paste. The check runs inside your browser: your text is not sent, saved or logged.',
+  title:'Can I paste this into AI?',sub:'The check runs inside your browser: your text is not sent, saved or logged.',
   text:'Your text',ph:'Paste the text you were about to give to ChatGPT, Claude, Copilot or Gemini',example:'Example text, with invented people.',try:'Or try an example',
-  qTool:'Where are you pasting it?',qRole:'Is this for work or private?',qPurpose:'What do you want the AI to do?',qWho:'Who is the text about?',qMinor:'Is anyone in it under 18?',qConf:'Is it confidential?',
+  qTool:'What kind of AI account are you using?',qRole:'Is this for work or private?',qPurpose:'What do you want the AI to do?',qWho:'Who is the text about?',qMinor:'Is anyone in it under 18?',qConf:'Is it confidential?',
   mx:'Same text, other tool',asis:'As it is',cleaned:'Cleaned up',mxnote:'With your other answers unchanged.',
   navLabel:'Report sections',n1:'Why',n2:'What was found',n3:'GDPR',n4:'AI Act',n5:'Already pasted?',n6:'Limits',
   why:'Why you get this answer',wrong:'Wrong hit? Choose “Not an issue” and the answer updates.',marked:'Your text with findings marked',restore:'Bring back ignored findings',

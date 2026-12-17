@@ -117,9 +117,9 @@ Strikt vertrouwelijk. In het tweede kwartaal van 2027 ronden we de overname af v
 Noor heeft de voorbije weken vaak ruzie op de speelplaats en maakt haar huiswerk niet. We willen graag samen een gesprek plannen.`},
   {n:'Onschuldige vraag',t:`Leg uit hoe fotosynthese werkt, in vijf zinnen en met één leuke vergelijking.`}],
  page:{
-  title:'Mag ik dit in AI plakken?',sub:'Weet het voor je plakt. De controle gebeurt in je browser: je tekst wordt niet verstuurd en nergens bewaard.',
+  title:'Mag ik dit in AI plakken?',sub:'De controle gebeurt in je browser: je tekst wordt niet verstuurd en nergens bewaard.',
   text:'Je tekst',ph:'Plak hier de tekst die je aan ChatGPT, Claude, Copilot of Gemini wilde geven',example:'Voorbeeldtekst, met verzonnen mensen.',try:'Of probeer een voorbeeld',
-  qTool:'Waar plak je het?',qRole:'Is het voor werk of privé?',qPurpose:'Wat moet de AI doen?',qWho:'Over wie gaat de tekst?',qMinor:'Gaat het over iemand onder 18?',qConf:'Is het vertrouwelijk?',
+  qTool:'Welk soort AI-account gebruik je?',qRole:'Is het voor werk of privé?',qPurpose:'Wat moet de AI doen?',qWho:'Over wie gaat de tekst?',qMinor:'Gaat het over iemand onder 18?',qConf:'Is het vertrouwelijk?',
   mx:'Dezelfde tekst, andere tool',asis:'Zoals ze is',cleaned:'Opgeschoond',mxnote:'Je andere antwoorden blijven gelijk.',
   navLabel:'Onderdelen van het rapport',n1:'Waarom',n2:'Wat er gevonden is',n3:'AVG',n4:'AI Act',n5:'Al geplakt?',n6:'Grenzen',
   why:'Waarom je dit antwoord krijgt',wrong:'Niet terecht? Kies “Geen probleem” en het antwoord past zich aan.',marked:'Je tekst met de vondsten gemarkeerd',restore:'Genegeerde vondsten terughalen',

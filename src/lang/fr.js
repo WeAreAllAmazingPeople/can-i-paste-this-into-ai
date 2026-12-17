@@ -117,9 +117,9 @@ Strictement confidentiel. Au deuxième trimestre 2027, nous finalisons l’acqui
 Ces dernières semaines, Chloé se dispute souvent dans la cour de récréation et ne fait pas ses devoirs. Nous aimerions fixer un entretien ensemble.`},
   {n:'Question anodine',t:`Expliquez comment fonctionne la photosynthèse, en cinq phrases et avec une comparaison amusante.`}],
  page:{
-  title:'Puis-je coller ceci dans une IA ?',sub:'Sachez-le avant de coller. La vérification se fait dans votre navigateur : votre texte n’est ni envoyé, ni conservé.',
+  title:'Puis-je coller ceci dans une IA ?',sub:'La vérification se fait dans votre navigateur : votre texte n’est ni envoyé, ni conservé.',
   text:'Votre texte',ph:'Collez ici le texte que vous vouliez donner à ChatGPT, Claude, Copilot ou Gemini',example:'Texte d’exemple, avec des personnes inventées.',try:'Ou essayez un exemple',
-  qTool:'Où le collez-vous ?',qRole:'Est-ce pour le travail ou privé ?',qPurpose:'Que doit faire l’IA ?',qWho:'De qui parle le texte ?',qMinor:'S’agit-il d’une personne de moins de 18 ans ?',qConf:'Est-ce confidentiel ?',
+  qTool:'Quel type de compte IA utilisez-vous ?',qRole:'Est-ce pour le travail ou privé ?',qPurpose:'Que doit faire l’IA ?',qWho:'De qui parle le texte ?',qMinor:'S’agit-il d’une personne de moins de 18 ans ?',qConf:'Est-ce confidentiel ?',
   mx:'Même texte, autre outil',asis:'Tel quel',cleaned:'Nettoyé',mxnote:'Vos autres réponses restent les mêmes.',
   navLabel:'Parties du rapport',n1:'Pourquoi',n2:'Ce qui a été trouvé',n3:'RGPD',n4:'AI Act',n5:'Déjà collé ?',n6:'Limites',
   why:'Pourquoi cette réponse',wrong:'Une erreur ? Choisissez « Pas un problème » et la réponse s’adapte.',marked:'Votre texte avec les éléments surlignés',restore:'Rétablir les éléments ignorés',
